@@ -4,7 +4,7 @@
 <h1 align="center">Draw</h1>
 <p align="center"><b>발표하면서 화면 위에 바로 그리세요.</b><br>어느 앱 위에서나 펜 · 형광펜 · 화살표 · 도형 · 글자를 왼쪽 도구 막대에서 고릅니다.</p>
 <p align="center">
-  <a href="https://github.com/RUNNERS-IM/draw/releases/latest"><b>Mac 용 받기</b></a> ·
+  <a href="https://runners.im/draw"><b>Mac 용 받기</b></a> ·
   <a href="https://runners.im/draw">runners.im/draw</a> ·
   <a href="README.md">English</a>
 </p>
@@ -31,7 +31,7 @@ brew tap runners-im/tap && brew trust runners-im/tap
 brew install --cask draw
 ```
 
-또는 [Releases](https://github.com/RUNNERS-IM/draw/releases/latest) 에서 `draw-macos-arm64.dmg`(Apple 실리콘)나 `draw-macos-x64.dmg`(Intel)를 받습니다. Draw 는 GitHub 에서 새 판을 확인해 내려받고, 설치하기 전에 묻습니다.
+또는 [Draw](https://runners.im/draw) 에서 `draw-macos-arm64.dmg`(Apple 실리콘)나 `draw-macos-x64.dmg`(Intel)를 받습니다. Draw 는 download.runners.im 에서 새 판을 확인해 내려받고, 설치하기 전에 묻습니다.
 
 ## 단축키
 
@@ -53,7 +53,7 @@ brew install --cask draw
 
 ## 개인정보
 
-Draw 는 화면을 녹화하거나 올리지 않습니다. 그린 그림은 내 Mac 에만 있고 지우면 사라집니다. 인터넷은 GitHub 에서 새 판을 확인할 때, 스크린샷 · 개인정보 없이 오류 보고를 보낼 때, 그리고 직접 로그인했을 때 RUNNERS 계정에만 씁니다.
+Draw 는 화면을 녹화하거나 올리지 않습니다. 그린 그림은 내 Mac 에만 있고 지우면 사라집니다. 인터넷은 download.runners.im 에서 새 판을 확인할 때, 스크린샷 · 개인정보 없이 오류 보고를 보낼 때, 그리고 직접 로그인했을 때 RUNNERS 계정에만 씁니다.
 
 ## 개발
 

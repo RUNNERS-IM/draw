@@ -22,7 +22,7 @@ Before a report leaves the computer, Draw replaces anything that could identify 
 
 ## Updates
 
-Besides error reports and signing in (above and below), this is the only thing Draw connects to the network for. A minute after it starts, and once a day after that, Draw reads the update file from its GitHub release page (github.com/RUNNERS-IM/draw) to see whether there is a newer version. If there is, it downloads it, then asks you, and only installs it when you choose to. The requests carry nothing about you or your computer; like any download, GitHub sees the computer's IP address. You can turn off **Auto-Check for Updates** in the panel or in settings. **Check for Updates…** does the same check right away.
+Besides error reports and signing in (above and below), this is the only thing Draw connects to the network for. A minute after it starts, and once a day after that, Draw reads the update file from download.runners.im to see whether there is a newer version. If there is, it downloads it, then asks you, and only installs it when you choose to. The requests carry nothing about you or your computer; like any download, the download server (Amazon CloudFront) sees the computer's IP address. You can turn off **Auto-Check for Updates** in the panel or in settings. **Check for Updates…** does the same check right away.
 
 **Help & Feedback** and the links in the About window open in your web browser.
 
@@ -62,7 +62,7 @@ Draw 가 오류를 만나면, 고칠 수 있도록 Runners 의 오류 기록 서
 
 ## 업데이트
 
-오류 보고와 로그인(위 · 아래)을 빼면 Draw 가 인터넷에 접속하는 까닭은 이것뿐입니다. 켠 지 1분 뒤, 그 뒤로는 하루에 한 번 GitHub 출시 페이지(github.com/RUNNERS-IM/draw)의 업데이트 파일을 읽어 새 판이 있는지 봅니다. 새 판이 있으면 내려받은 뒤 사용자에게 묻고, 사용자가 고를 때만 설치합니다. 이 요청에는 사용자나 컴퓨터에 관한 정보가 들어가지 않습니다. 다른 내려받기와 마찬가지로 GitHub 는 컴퓨터의 IP 주소를 볼 수 있습니다. 패널이나 설정에서 **업데이트 자동 확인** 을 끌 수 있습니다. **업데이트 확인…** 은 같은 확인을 바로 합니다.
+오류 보고와 로그인(위 · 아래)을 빼면 Draw 가 인터넷에 접속하는 까닭은 이것뿐입니다. 켠 지 1분 뒤, 그 뒤로는 하루에 한 번 download.runners.im의 업데이트 파일을 읽어 새 판이 있는지 봅니다. 새 판이 있으면 내려받은 뒤 사용자에게 묻고, 사용자가 고를 때만 설치합니다. 이 요청에는 사용자나 컴퓨터에 관한 정보가 들어가지 않습니다. 다른 내려받기와 마찬가지로 내려받기 서버(Amazon CloudFront)는 컴퓨터의 IP 주소를 볼 수 있습니다. 패널이나 설정에서 **업데이트 자동 확인** 을 끌 수 있습니다. **업데이트 확인…** 은 같은 확인을 바로 합니다.
 
 **도움말 · 피드백** 과 정보 창의 링크는 웹 브라우저에서 열립니다.
 

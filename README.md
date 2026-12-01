@@ -4,7 +4,7 @@
 <h1 align="center">Draw</h1>
 <p align="center"><b>Draw on your screen while you present.</b><br>Pen, highlighter, arrows, shapes and text over any app, from a toolbar on the left.</p>
 <p align="center">
-  <a href="https://github.com/RUNNERS-IM/draw/releases/latest"><b>Download for Mac</b></a> ·
+  <a href="https://runners.im/draw"><b>Download for Mac</b></a> ·
   <a href="https://runners.im/en/draw">runners.im/draw</a> ·
   <a href="README.ko.md">한국어</a>
 </p>
@@ -31,7 +31,7 @@ brew tap runners-im/tap && brew trust runners-im/tap
 brew install --cask draw
 ```
 
-Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Intel) from [Releases](https://github.com/RUNNERS-IM/draw/releases/latest). Draw checks GitHub for a new version, downloads it and asks before installing.
+Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Intel) from [Draw](https://runners.im/draw). Draw checks download.runners.im for a new version, downloads it and asks before installing.
 
 ## Shortcuts
 
@@ -53,7 +53,7 @@ Change ⌘⇧A, ⌘T and ⌘K in **Settings → Draw → Shortcuts**. Hover a to
 
 ## Privacy
 
-Draw does not record or upload your screen. Drawings stay on your Mac and are gone when you clear them. Draw talks to the internet only to check GitHub for updates, to send error reports without screenshots or personal details, and, if you choose to sign in, for your RUNNERS account.
+Draw does not record or upload your screen. Drawings stay on your Mac and are gone when you clear them. Draw talks to the internet only to check download.runners.im for updates, to send error reports without screenshots or personal details, and, if you choose to sign in, for your RUNNERS account.
 
 ## Development
 
