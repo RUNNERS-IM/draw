@@ -162,18 +162,6 @@ jobs:
             scripts/publish-downloads.rb
           sparse-checkout-cone-mode: false
 
-      - name: 다운로드 출시 역할 받기
-        if: github.event_name == 'push' || inputs.upload_downloads
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: arn:aws:iam::844295612372:role/github-actions-app-release-draw
-          aws-region: ap-northeast-2
-          retry-max-attempts: 3
-
-      - name: 판별 파일 확인 후 업데이트 목록 올리기
-        if: github.event_name == 'push' || inputs.upload_downloads
-        run: /usr/bin/ruby repo/scripts/publish-downloads.rb draw "$VERSION" files
-
       - name: 기존 GitHub 출시 파일 준비
         run: |
           set -euo pipefail
@@ -185,6 +173,18 @@ jobs:
           cp "files/draw-$VERSION-linux-x86_64.AppImage" files/draw-linux-x86_64.AppImage
           cp "files/draw-$VERSION-linux-amd64.deb" files/draw-linux-amd64.deb
           ls -la files
+
+      - name: 다운로드 출시 역할 받기
+        if: github.event_name == 'push' || inputs.upload_downloads
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::844295612372:role/github-actions-app-release-draw
+          aws-region: ap-northeast-2
+          retry-max-attempts: 3
+
+      - name: 판별 파일 확인 후 업데이트 목록 올리기
+        if: github.event_name == 'push' || inputs.upload_downloads
+        run: /usr/bin/ruby repo/scripts/publish-downloads.rb draw "$VERSION" files
 
       - name: 기존 GitHub 출시 올리기
         run: |
