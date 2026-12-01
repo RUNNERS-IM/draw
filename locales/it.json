@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Le abbreviazioni continuano a funzionare. Per riaprire le impostazioni, apri Draw dalla cartella Applicazioni.",
   "settings.ok": "OK",
   "settings.cancel": "Annulla",
-  "settings.saveShots": "Salva le schermate in",
-  "settings.open": "Apri",
-  "settings.choose": "Scegli…",
   "settings.resetAll": "Ripristina le impostazioni predefinite",
   "settings.resetAllButton": "Ripristina tutto",
   "figure.sharp": "Spigoloso",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Clic destro per riprendere · Esc per uscire",
   "settings.recordShortcut": "Registra scorciatoia",
   "settings.recordingShortcut": "Premi i tasti…",
-  "notify.openInFinder": "Fai clic per aprire nel Finder",
-  "notify.openFolder": "Fai clic per aprire la cartella",
   "notify.zoomFailed": "Acquisizione dello zoom non riuscita",
-  "notify.exportFailed": "Esportazione dell’immagine non riuscita",
-  "notify.settings": "Impostazioni",
-  "settings.chooseShotsFolder": "Scegli la cartella delle istantanee",
-  "settings.chooseButton": "Scegli"
+  "notify.settings": "Impostazioni"
 }

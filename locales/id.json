@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Pintasan tetap berfungsi. Untuk membuka pengaturan lagi, buka Draw dari folder Aplikasi.",
   "settings.ok": "OK",
   "settings.cancel": "Batalkan",
-  "settings.saveShots": "Simpan tangkapan layar ke",
-  "settings.open": "Buka",
-  "settings.choose": "Pilih…",
   "settings.resetAll": "Kembalikan ke pengaturan bawaan",
   "settings.resetAllButton": "Setel ulang semua",
   "figure.sharp": "Tajam",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Klik kanan untuk lanjut · Esc untuk keluar",
   "settings.recordShortcut": "Rekam pintasan",
   "settings.recordingShortcut": "Tekan tombol…",
-  "notify.openInFinder": "Klik untuk membuka di Finder",
-  "notify.openFolder": "Klik untuk membuka folder",
   "notify.zoomFailed": "Gagal menangkap layar zoom",
-  "notify.exportFailed": "Gagal menyimpan gambar",
-  "notify.settings": "Pengaturan",
-  "settings.chooseShotsFolder": "Pilih folder tangkapan layar",
-  "settings.chooseButton": "Pilih"
+  "notify.settings": "Pengaturan"
 }

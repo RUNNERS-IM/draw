@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Die Kurzbefehle funktionieren weiterhin. Um die Einstellungen wieder zu öffnen, öffnen Sie Draw aus dem Ordner „Programme“.",
   "settings.ok": "OK",
   "settings.cancel": "Abbrechen",
-  "settings.saveShots": "Bildschirmfotos speichern in",
-  "settings.open": "Öffnen",
-  "settings.choose": "Auswählen…",
   "settings.resetAll": "Auf Standardwerte zurücksetzen",
   "settings.resetAllButton": "Alles zurücksetzen",
   "figure.sharp": "Eckig",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Rechtsklick zum Fortsetzen · Esc zum Beenden",
   "settings.recordShortcut": "Kurzbefehl aufnehmen",
   "settings.recordingShortcut": "Tasten drücken…",
-  "notify.openInFinder": "Klicken, um im Finder zu öffnen",
-  "notify.openFolder": "Klicken, um den Ordner zu öffnen",
   "notify.zoomFailed": "Zoom-Aufnahme fehlgeschlagen",
-  "notify.exportFailed": "Bild konnte nicht gespeichert werden",
-  "notify.settings": "Einstellungen",
-  "settings.chooseShotsFolder": "Ordner für Bildschirmfotos wählen",
-  "settings.chooseButton": "Wählen"
+  "notify.settings": "Einstellungen"
 }

@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "शॉर्टकट काम करते रहेंगे। सेटिंग्ज़ फिर से खोलने के लिए, ऐप्लिकेशन फ़ोल्डर से Draw खोलें।",
   "settings.ok": "ठीक है",
   "settings.cancel": "रद्द करें",
-  "settings.saveShots": "स्क्रीनशॉट यहाँ सहेजें",
-  "settings.open": "खोलें",
-  "settings.choose": "चुनें…",
   "settings.resetAll": "डिफ़ॉल्ट सेटिंग्स पर लौटाएँ",
   "settings.resetAllButton": "सब रीसेट करें",
   "figure.sharp": "नुकीला",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "राइट-क्लिक: फिर चलाएँ · Esc: बाहर निकलें",
   "settings.recordShortcut": "शॉर्टकट रिकॉर्ड करें",
   "settings.recordingShortcut": "कुंजियाँ दबाएँ…",
-  "notify.openInFinder": "Finder में खोलने के लिए क्लिक करें",
-  "notify.openFolder": "फ़ोल्डर खोलने के लिए क्लिक करें",
   "notify.zoomFailed": "ज़ूम कैप्चर नहीं हो सका",
-  "notify.exportFailed": "चित्र सहेजा नहीं जा सका",
-  "notify.settings": "सेटिंग्स",
-  "settings.chooseShotsFolder": "स्क्रीनशॉट फ़ोल्डर चुनें",
-  "settings.chooseButton": "चुनें"
+  "notify.settings": "सेटिंग्स"
 }

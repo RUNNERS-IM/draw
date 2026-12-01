@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Las funciones rápidas seguirán funcionando. Para volver a abrir los ajustes, abre Draw desde la carpeta Aplicaciones.",
   "settings.ok": "Aceptar",
   "settings.cancel": "Cancelar",
-  "settings.saveShots": "Guardar capturas en",
-  "settings.open": "Abrir",
-  "settings.choose": "Elegir…",
   "settings.resetAll": "Restablecer valores predeterminados",
   "settings.resetAllButton": "Restablecer todo",
   "figure.sharp": "Recto",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Clic derecho para continuar · Esc para salir",
   "settings.recordShortcut": "Grabar atajo",
   "settings.recordingShortcut": "Pulsa las teclas…",
-  "notify.openInFinder": "Haz clic para abrir en Finder",
-  "notify.openFolder": "Haz clic para abrir la carpeta",
   "notify.zoomFailed": "No se pudo capturar el zoom",
-  "notify.exportFailed": "No se pudo exportar la imagen",
-  "notify.settings": "Ajustes",
-  "settings.chooseShotsFolder": "Elegir carpeta de capturas",
-  "settings.chooseButton": "Elegir"
+  "notify.settings": "Ajustes"
 }

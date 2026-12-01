@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Skróty nadal będą działać. Aby ponownie otworzyć ustawienia, otwórz Draw z folderu Aplikacje.",
   "settings.ok": "OK",
   "settings.cancel": "Anuluj",
-  "settings.saveShots": "Zapisuj zrzuty ekranu w",
-  "settings.open": "Otwórz",
-  "settings.choose": "Wybierz…",
   "settings.resetAll": "Przywróć ustawienia domyślne",
   "settings.resetAllButton": "Przywróć wszystko",
   "figure.sharp": "Ostre",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Prawy przycisk, by wznowić · Esc, by wyjść",
   "settings.recordShortcut": "Nagraj skrót",
   "settings.recordingShortcut": "Naciśnij klawisze…",
-  "notify.openInFinder": "Kliknij, aby otworzyć w Finderze",
-  "notify.openFolder": "Kliknij, aby otworzyć folder",
   "notify.zoomFailed": "Nie udało się przechwycić powiększenia",
-  "notify.exportFailed": "Nie udało się zapisać obrazu",
-  "notify.settings": "Ustawienia",
-  "settings.chooseShotsFolder": "Wybierz folder zrzutów ekranu",
-  "settings.chooseButton": "Wybierz"
+  "notify.settings": "Ustawienia"
 }

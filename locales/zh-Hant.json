@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "快速鍵仍可使用。若要再次打開設定，請從「應用程式」檔案夾打開 Draw。",
   "settings.ok": "好",
   "settings.cancel": "取消",
-  "settings.saveShots": "螢幕截圖儲存至",
-  "settings.open": "開啟",
-  "settings.choose": "選擇…",
   "settings.resetAll": "回復預設設定",
   "settings.resetAllButton": "全部還原",
   "figure.sharp": "直角",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "右鍵: 繼續 · Esc: 結束",
   "settings.recordShortcut": "設定快速鍵",
   "settings.recordingShortcut": "請按下按鍵…",
-  "notify.openInFinder": "按一下以在 Finder 中打開",
-  "notify.openFolder": "按一下打開資料夾",
   "notify.zoomFailed": "無法擷取放大畫面",
-  "notify.exportFailed": "無法匯出圖片",
-  "notify.settings": "設定",
-  "settings.chooseShotsFolder": "選擇截圖資料夾",
-  "settings.chooseButton": "選擇"
+  "notify.settings": "設定"
 }
