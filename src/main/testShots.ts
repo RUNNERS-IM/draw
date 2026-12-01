@@ -18,6 +18,37 @@ import { askUpdate } from './updates'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+async function waitForElement(window: BrowserWindow, selector: string, scene: string) {
+  const deadline = Date.now() + 5_000
+  while (Date.now() < deadline) {
+    if (window.isDestroyed()) {
+      throw new Error(`${scene}: 창이 닫혔습니다`)
+    }
+    const contents = window.webContents
+    if (!contents.isLoadingMainFrame()) {
+      try {
+        const exists = await contents.executeJavaScript(
+          `Boolean(document.querySelector(${JSON.stringify(selector)}))`
+        )
+        if (exists) {
+          return
+        }
+      } catch {
+        // 읽기만 다시 시도한다. 페이지가 다시 열릴 때 누르기는 두 번 보내지 않는다.
+      }
+    }
+    await wait(100)
+  }
+  throw new Error(`${scene}: ${selector} 요소가 5초 동안 나타나지 않았습니다`)
+}
+
+async function clickElement(window: BrowserWindow, selector: string, scene: string) {
+  await waitForElement(window, selector, scene)
+  await window.webContents.executeJavaScript(
+    `document.querySelector(${JSON.stringify(selector)}).click()`
+  )
+}
+
 const figures = () => {
   const now = Date.now()
   const base = { rainbowColorDeg: 120 }
@@ -185,7 +216,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
 
   // 패널 맨 위 「그리기 시작」 줄을 누르면 패널이 닫히고 그리기 모드가 된다.
   await panelWindow.webContents.executeJavaScript("document.querySelector('.rm-item').click()")
-  await wait(1200)
+  await waitForElement(mainWindow, '#toolbar .toolbar__body li', '패널에서 그리기 시작')
   note(
     `패널 「그리기 시작」 누름: 패널 보임=${panelWindow.isVisible()}, 그리는 중=${app.isDrawing()}`
   )
@@ -214,7 +245,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
   )
   await shot(mainWindow, 'main', '클릭모드-그림남음')
   app.enableDrawMode()
-  await wait(800)
+  await waitForElement(mainWindow, '#toolbar .toolbar__body li', '다시 그리기 모드')
   note(`다시 그리기 모드: 그림 수=${await count()}, 큰 막대 있음=${await toolbarShown()}`)
 
   for (const tool of [
@@ -228,6 +259,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
     'laser',
     'brush'
   ]) {
+    await waitForElement(mainWindow, '#toolbar .toolbar__panel--full .toolbar__body li', `도구 ${tool}`)
     send({ type: 'tool', tool })
     await wait(150)
     const active = await mainWindow.webContents.executeJavaScript(
@@ -319,8 +351,15 @@ async function drawScenes(pass: TestShotPass, app: any) {
 async function settingsScenes(pass: TestShotPass, app: any) {
   const { note, shot } = pass
   app.showSettingsWindow()
-  await wait(1500)
+  const deadline = Date.now() + 5_000
+  while (!app.getWindows().settingsWindow && Date.now() < deadline) {
+    await wait(100)
+  }
   const { settingsWindow } = app.getWindows()
+  if (!settingsWindow) {
+    throw new Error('설정 창이 5초 동안 열리지 않았습니다')
+  }
+  await waitForElement(settingsWindow, '.settings-toolbar-item', '설정 창 열기')
   const page = (code: string) => settingsWindow.webContents.executeJavaScript(code)
   const tab = async (index: number) => {
     await page(`document.querySelectorAll('.settings-toolbar-item')[${index}].click()`)
@@ -456,8 +495,8 @@ async function accountScenes(pass: TestShotPass, app: any, settingsWindow: Elect
   await page("document.querySelectorAll('.settings-toolbar-item')[2].click()")
   await wait(500)
   await shot(settingsWindow, 'account', '설정-계정')
-  await page("document.querySelector('.account-empty .rw-button').click()")
-  await wait(500)
+  await clickElement(settingsWindow, '.account-empty .rw-button', '계정에서 로그인 열기')
+  await waitForElement(settingsWindow, '.ra-sheet .ra-submit', '로그인 창 열기')
   note(`로그인 창: ${await page(inspectLayout)}`)
   await shot(settingsWindow, 'account', '로그인창')
 
@@ -488,10 +527,12 @@ async function accountScenes(pass: TestShotPass, app: any, settingsWindow: Elect
   await wait(300)
   note(`로그인 창 줄(240): ${await lines()}`)
   await shot(settingsWindow, 'account', '로그인창-좁은폭')
+  await waitForElement(settingsWindow, '.ra-sheet', '로그인 좁은 폭 촬영 뒤 원래 폭 복원')
   await page("document.querySelector('.ra-sheet').style.width = ''")
   await wait(200)
 
   // 빈 칸이어도 단추는 밝고, 누르면 칸 아래에 무엇이 빠졌는지 알린다(kit 0.1.32, 휴대폰 앱과 같은 규칙).
+  await waitForElement(settingsWindow, '.ra-sheet .ra-submit', '로그인 빈 칸 확인')
   note(`로그인 창 빈 칸: 단추 막힘=${await page("document.querySelector('.ra-submit').disabled")}`)
   await page("document.querySelector('.ra-submit').click()")
   await wait(400)
