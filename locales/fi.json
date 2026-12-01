@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Oikotiet toimivat edelleen. Avaa asetukset uudelleen avaamalla Draw Ohjelmat-kansiosta.",
   "settings.ok": "OK",
   "settings.cancel": "Peruuta",
-  "settings.saveShots": "Tallenna kuvakaappaukset kohteeseen",
-  "settings.open": "Avaa",
-  "settings.choose": "Valitse…",
   "settings.resetAll": "Palauta oletusasetukset",
   "settings.resetAllButton": "Palauta kaikki",
   "figure.sharp": "Terävä",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Oikea napsautus jatkaa · Esc lopettaa",
   "settings.recordShortcut": "Tallenna pikanäppäin",
   "settings.recordingShortcut": "Paina näppäimiä…",
-  "notify.openInFinder": "Avaa Finderissa napsauttamalla",
-  "notify.openFolder": "Avaa kansio napsauttamalla",
   "notify.zoomFailed": "Zoomauskuvan ottaminen epäonnistui",
-  "notify.exportFailed": "Kuvan tallentaminen epäonnistui",
-  "notify.settings": "Asetukset",
-  "settings.chooseShotsFolder": "Valitse kuvakaappausten kansio",
-  "settings.chooseButton": "Valitse"
+  "notify.settings": "Asetukset"
 }

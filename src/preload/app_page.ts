@@ -9,7 +9,6 @@ const api = {
   invokeCloseApp: () => ipcRenderer.invoke('close_app'),
   invokePointerMode: () => ipcRenderer.invoke('toggle_draw_or_pointer_window'),
   invokeOpenSettings: () => ipcRenderer.invoke('open_settings'),
-  invokeMakeScreenshot: () => ipcRenderer.invoke('make_screenshot'),
   invokeRequestZoomStart: () => ipcRenderer.invoke('request_zoom_start'),
   invokeCaptureZoomImage: () => ipcRenderer.invoke('capture_zoom_image'),
   invokeRejectZoomStart: () => ipcRenderer.invoke('reject_zoom_start'),
@@ -43,9 +42,6 @@ const api = {
   },
   onUpdateToolbarPosition: (callback: (...args: any[]) => any) => {
     ipcRenderer.on('update_toolbar_position', (_event, newSettings) => callback(newSettings))
-  },
-  onScreenshotFlash: (callback: (...args: any[]) => any) => {
-    ipcRenderer.on('screenshot_flash', () => callback())
   },
   onShowNotification: (callback: (...args: any[]) => any) => {
     ipcRenderer.on('show_notification', (_event, data) => callback(data))

@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Kısayollar çalışmaya devam eder. Ayarları yeniden açmak için Draw'i Uygulamalar klasöründen açın.",
   "settings.ok": "Tamam",
   "settings.cancel": "Vazgeç",
-  "settings.saveShots": "Ekran görüntülerini şuraya kaydet",
-  "settings.open": "Aç",
-  "settings.choose": "Seç…",
   "settings.resetAll": "Varsayılanlara döndür",
   "settings.resetAllButton": "Tümünü sıfırla",
   "figure.sharp": "Keskin",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Sağ tıkla: devam et · Esc: çık",
   "settings.recordShortcut": "Kısayol kaydet",
   "settings.recordingShortcut": "Tuşlara basın…",
-  "notify.openInFinder": "Finder'da açmak için tıklayın",
-  "notify.openFolder": "Klasörü açmak için tıklayın",
   "notify.zoomFailed": "Yakınlaştırma görüntüsü alınamadı",
-  "notify.exportFailed": "Görüntü dışa aktarılamadı",
-  "notify.settings": "Ayarlar",
-  "settings.chooseShotsFolder": "Ekran görüntüsü klasörünü seçin",
-  "settings.chooseButton": "Seç"
+  "notify.settings": "Ayarlar"
 }

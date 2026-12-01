@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Os atalhos continuam funcionando. Para abrir os ajustes novamente, abra o Draw pela pasta Aplicativos.",
   "settings.ok": "OK",
   "settings.cancel": "Cancelar",
-  "settings.saveShots": "Salvar capturas de tela em",
-  "settings.open": "Abrir",
-  "settings.choose": "Escolher…",
   "settings.resetAll": "Restaurar padrões",
   "settings.resetAllButton": "Restaurar tudo",
   "figure.sharp": "Reto",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Clique direito para continuar · Esc para sair",
   "settings.recordShortcut": "Gravar atalho",
   "settings.recordingShortcut": "Pressione as teclas…",
-  "notify.openInFinder": "Clique para abrir no Finder",
-  "notify.openFolder": "Clique para abrir a pasta",
   "notify.zoomFailed": "Falha ao capturar o zoom",
-  "notify.exportFailed": "Falha ao exportar a imagem",
-  "notify.settings": "Configurações",
-  "settings.chooseShotsFolder": "Escolher pasta das capturas",
-  "settings.chooseButton": "Escolher"
+  "notify.settings": "Configurações"
 }

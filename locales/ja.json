@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "ショートカットは引き続き使えます。設定をもう一度開くには、アプリケーションフォルダからDrawを開いてください。",
   "settings.ok": "OK",
   "settings.cancel": "キャンセル",
-  "settings.saveShots": "スクリーンショットの保存先",
-  "settings.open": "開く",
-  "settings.choose": "選択…",
   "settings.resetAll": "初期設定に戻す",
   "settings.resetAllButton": "すべて戻す",
   "figure.sharp": "角ばった",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "右クリック: 再開 · Esc: 終了",
   "settings.recordShortcut": "ショートカットを設定",
   "settings.recordingShortcut": "キーを押してください…",
-  "notify.openInFinder": "クリックして Finder で開く",
-  "notify.openFolder": "クリックしてフォルダを開く",
   "notify.zoomFailed": "拡大画面を取得できませんでした",
-  "notify.exportFailed": "画像を保存できませんでした",
-  "notify.settings": "設定",
-  "settings.chooseShotsFolder": "スクリーンショットの保存先を選択",
-  "settings.chooseButton": "選択"
+  "notify.settings": "設定"
 }

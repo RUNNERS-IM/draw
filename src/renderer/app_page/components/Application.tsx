@@ -208,7 +208,6 @@ const Application = (settings: any) => {
   const key_show_hide_whiteboard = settings.key_binding_show_hide_whiteboard
   const key_clear_desk = settings.key_binding_clear_desk
   const key_binding_open_settings = settings.key_binding_open_settings
-  const key_binding_make_screenshot = settings.key_binding_make_screenshot
   const key_binding_start_zoom = settings.key_binding_start_zoom
 
   const testActionRef = useRef<any>(null)
@@ -304,7 +303,6 @@ const Application = (settings: any) => {
   const [clearDrawingsOnHide, setClearDrawingsOnHide] = useState(initialClearDrawingsOnHide)
   const [mainColorIndex, setMainColorIndex] = useState(initialMainColorIndex)
   const [secondaryColorIndex, setSecondaryColorIndex] = useState(initialSecondaryColorIndex)
-  const [showScreenshotFlash, setShowScreenshotFlash] = useState(false)
   const [zoomInfo, setZoomInfo] = useState<any>({ status: 'inactive' }) // 'inactive', 'capturing', 'zooming', 'drawing', 'resuming', 'exiting'
   const [toastInfo, setToastInfo] = useState<any>(null)
   const [fadeOpacity, setFadeOpacity] = useState(1)
@@ -321,7 +319,6 @@ const Application = (settings: any) => {
     window.electronAPI.onToggleWhiteboard(handleToggleWhiteboard)
     window.electronAPI.onRefreshSettings(handleRefreshSettings)
     window.electronAPI.onUpdateToolbarPosition(handleUpdateToolbarPosition)
-    window.electronAPI.onScreenshotFlash(handleScreenshotFlash)
     window.electronAPI.onShowNotification(handleShowNotification)
     window.electronAPI.onPrepareZoomCapture(handlePrepareZoomCapture)
     window.electronAPI.onShowZoom(handleShowZoom)
@@ -422,11 +419,6 @@ const Application = (settings: any) => {
       if (eventMatches(event, key_binding_open_settings)) {
         event.preventDefault()
         invokeOpenSettings()
-        return
-      }
-      if (eventMatches(event, key_binding_make_screenshot)) {
-        event.preventDefault()
-        invokeMakeScreenshot()
         return
       }
       if (ctrlOrMeta && !['v', 'c', 'z'].includes(eventKey)) {
@@ -1936,12 +1928,6 @@ const Application = (settings: any) => {
     window.electronAPI.invokeOpenSettings()
   }
 
-  const invokeMakeScreenshot = () => {
-    console.log('Renderer -> Main: Invoke Make Screenshot')
-
-    window.electronAPI.invokeMakeScreenshot()
-  }
-
   const invokeOpenNotification = (info: any) => {
     console.log('Renderer -> Main: Invoke Open Notification')
 
@@ -1976,7 +1962,6 @@ const Application = (settings: any) => {
     setUndoStackFigures([])
     setRedoStackFigures([])
     setClipboardFigure(null)
-    setShowScreenshotFlash(false)
     setToastInfo(null)
   }
 
@@ -2018,16 +2003,6 @@ const Application = (settings: any) => {
     })
   }
 
-  const handleScreenshotFlash = () => {
-    console.log('Main -> Renderer: Show Screenshot Flash')
-
-    setShowScreenshotFlash(true)
-  }
-
-  const handleScreenshotFlashAnimationEnd = () => {
-    setShowScreenshotFlash(false)
-  }
-
   const handleShowNotification = (data: any) => {
     console.log('Main -> Renderer: Show Notification')
 
@@ -2043,7 +2018,6 @@ const Application = (settings: any) => {
   const handleShowZoom = (info: any) => {
     console.log('Main -> Renderer: Show Zoom')
 
-    setShowScreenshotFlash(false)
     setToastInfo(null)
 
     setZoomInfo({
@@ -2215,10 +2189,6 @@ const Application = (settings: any) => {
 
   const drawingContent = (
     <>
-      {showScreenshotFlash && (
-        <div className="screenshot-flash" onAnimationEnd={handleScreenshotFlashAnimationEnd} />
-      )}
-
       {zoomInfo.status === 'inactive' && showWhiteboard && !pointerMode && (
         <Whiteboard
           theme={whiteboardTheme}

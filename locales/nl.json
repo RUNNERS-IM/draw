@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Sneltoetsen blijven werken. Open Draw vanuit de map Programma's om de instellingen weer te openen.",
   "settings.ok": "OK",
   "settings.cancel": "Annuleer",
-  "settings.saveShots": "Schermafbeeldingen bewaren in",
-  "settings.open": "Openen",
-  "settings.choose": "Kiezen…",
   "settings.resetAll": "Standaardinstellingen herstellen",
   "settings.resetAllButton": "Alles herstellen",
   "figure.sharp": "Scherp",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Rechtsklik om verder te gaan · Esc om te stoppen",
   "settings.recordShortcut": "Sneltoets opnemen",
   "settings.recordingShortcut": "Druk op de toetsen…",
-  "notify.openInFinder": "Klik om te openen in Finder",
-  "notify.openFolder": "Klik om de map te openen",
   "notify.zoomFailed": "Zoomopname mislukt",
-  "notify.exportFailed": "Afbeelding exporteren mislukt",
-  "notify.settings": "Instellingen",
-  "settings.chooseShotsFolder": "Map voor schermafbeeldingen kiezen",
-  "settings.chooseButton": "Kiezen"
+  "notify.settings": "Instellingen"
 }

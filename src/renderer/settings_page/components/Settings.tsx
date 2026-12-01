@@ -171,11 +171,6 @@ const Settings = (config: any) => {
     config.disable_toolbar_in_pointer_mode
   )
   const [toolbarOrientation, setToolbarOrientation] = useState(config.tool_bar_orientation)
-  const [screenshotDirectory, setScreenshotDirectory] = useState({
-    path: config.screenshot_directory,
-    isDefault: config.screenshot_directory_is_default
-  })
-
   const [showHideApp, setShowHideApp] = useState({
     accelerator: config.key_binding_show_hide_app,
     init: config.key_binding_show_hide_app_default
@@ -460,30 +455,6 @@ const Settings = (config: any) => {
 
     setDrawingMonitor(newMonitor)
     window.electronAPI.setDrawingMonitor(newMonitor)
-  }
-
-  const resetScreenshotDirectory = async () => {
-    const directory = await window.electronAPI.resetScreenshotDirectory()
-    if (!directory) {
-      return
-    }
-
-    const { path, isDefault } = directory
-    setScreenshotDirectory({ path, isDefault })
-  }
-
-  const chooseScreenshotDirectory = async () => {
-    const directory = await window.electronAPI.chooseScreenshotDirectory()
-    if (!directory) {
-      return
-    }
-
-    const { path, isDefault } = directory
-    setScreenshotDirectory({ path, isDefault })
-  }
-
-  const openScreenshotDirectory = () => {
-    window.electronAPI.openScreenshotDirectory()
   }
 
   const tabLabel = t(TABS.find((tab) => tab.id === activeTab)!.label)
@@ -946,37 +917,6 @@ const Settings = (config: any) => {
                       <div className="selectbar-arrow">
                         <ChevronDown className="icon" strokeWidth={1.5} />
                       </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {HIDDEN_FEATURES && (
-                <div className="settings-item">
-                  <div className="settings-item-info">
-                    <div className="settings-item-title">{t('settings.saveShots')}</div>
-                    <div className="settings-item-description" title={screenshotDirectory.path}>
-                      {screenshotDirectory.path}
-                    </div>
-                  </div>
-
-                  <div className="settings-item-control">
-                    {!screenshotDirectory.isDefault && (
-                      <RotateCcw
-                        className="icon"
-                        strokeWidth={1.5}
-                        onClick={resetScreenshotDirectory}
-                      >
-                        <title>{t('settings.resetDefault')}</title>
-                      </RotateCcw>
-                    )}
-                    <div className="buttons-group">
-                      <button className="button" onClick={openScreenshotDirectory}>
-                        {t('settings.open')}
-                      </button>
-                      <button className="button" onClick={chooseScreenshotDirectory}>
-                        {t('settings.choose')}
-                      </button>
                     </div>
                   </div>
                 </div>

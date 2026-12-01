@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "단축키는 계속 동작합니다. 설정을 다시 열려면 응용 프로그램 폴더에서 Draw 를 여세요.",
   "settings.ok": "확인",
   "settings.cancel": "취소",
-  "settings.saveShots": "화면 저장 위치",
-  "settings.open": "열기",
-  "settings.choose": "고르기…",
   "settings.resetAll": "처음 설정으로",
   "settings.resetAllButton": "모두 되돌리기",
   "figure.sharp": "각진 모서리",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "오른쪽 클릭: 다시 움직이기 · Esc: 끝내기",
   "settings.recordShortcut": "단축키 정하기",
   "settings.recordingShortcut": "키를 누르세요…",
-  "notify.openInFinder": "눌러서 Finder 에서 열기",
-  "notify.openFolder": "눌러서 폴더 열기",
   "notify.zoomFailed": "확대 화면을 찍지 못했습니다",
-  "notify.exportFailed": "그림을 저장하지 못했습니다",
-  "notify.settings": "설정",
-  "settings.chooseShotsFolder": "화면 저장 폴더 고르기",
-  "settings.chooseButton": "고르기"
+  "notify.settings": "설정"
 }

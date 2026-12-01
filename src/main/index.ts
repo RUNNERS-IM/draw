@@ -3,7 +3,6 @@ import { flushErrorReport } from './errorReport'
 import { pageUrl, preloadPath } from './pages'
 import {
   app,
-  nativeImage,
   Tray,
   Menu,
   BrowserWindow,
@@ -14,9 +13,7 @@ import {
   nativeTheme,
   systemPreferences,
   desktopCapturer,
-  autoUpdater,
-  dialog,
-  clipboard
+  autoUpdater
 } from 'electron'
 import Store from 'electron-store'
 import { isDeepStrictEqual } from 'node:util'
@@ -45,9 +42,8 @@ const KEY_SETTINGS = 'CmdOrCtrl+,'
 const KEY_Q = 'CmdOrCtrl+Q'
 const KEY_NULL = '[NULL]'
 
-// 첫 판은 그리기만 한다. 화이트보드 · 화면 저장 · 확대는 코드만 두고 단축키를 비워 꺼 둔다.
+// 첫 판은 그리기만 한다. 화이트보드와 확대는 코드만 두고 단축키를 비워 꺼 둔다.
 const KEY_SHOW_HIDE_WHITEBOARD = KEY_NULL
-const KEY_MAKE_SCREENSHOT = KEY_NULL
 const KEY_START_ZOOM = KEY_NULL
 
 const EXTENDED_TOOLBAR_WINDOW_MARGIN = 10
@@ -281,10 +277,6 @@ const schema = {
       display_id: null,
       label: null
     }
-  },
-  screenshot_directory: {
-    type: 'string',
-    default: path.join(app.getPath('pictures'), 'draw')
   }
 }
 
@@ -1195,7 +1187,6 @@ ipcMain.handle('get_settings', () => {
     ),
     key_binding_clear_desk: normalizeAcceleratorForUI(store.get('key_binding_clear_desk')),
     key_binding_open_settings: normalizeAcceleratorForUI(KEY_SETTINGS),
-    key_binding_make_screenshot: normalizeAcceleratorForUI(KEY_MAKE_SCREENSHOT),
     key_binding_start_zoom: normalizeAcceleratorForUI(KEY_START_ZOOM)
   }
 })
@@ -1237,12 +1228,6 @@ ipcMain.handle('open_settings', () => {
   return null
 })
 
-ipcMain.handle('make_screenshot', () => {
-  makeScreenshot()
-
-  return null
-})
-
 ipcMain.handle('request_zoom_start', () => {
   startZoomMode()
 
@@ -1269,21 +1254,6 @@ ipcMain.handle('exit_zoom', () => {
 })
 
 ipcMain.handle('open_notification', (_event, info) => {
-  if (info.action === 'open_screenshot') {
-    enablePointerMode()
-
-    const screenshotDirectory = store.get('screenshot_directory')
-    const filePath = path.join(screenshotDirectory, info.data)
-
-    if (fs.existsSync(filePath)) {
-      shell.showItemInFolder(filePath)
-    } else {
-      shell.openPath(screenshotDirectory)
-    }
-
-    return null
-  }
-
   if (info.action === 'open_security_preferences') {
     enablePointerMode()
 
@@ -1340,10 +1310,6 @@ ipcMain.handle('get_configuration', () => {
     disable_toolbar_in_pointer_mode: store.get('disable_toolbar_in_pointer_mode'),
     tool_bar_orientation: store.get('tool_bar_orientation'),
 
-    screenshot_directory: store.get('screenshot_directory'),
-    screenshot_directory_is_default:
-      store.get('screenshot_directory') === schema.screenshot_directory.default,
-
     key_binding_show_hide_app: normalizeAcceleratorForUI(store.get('key_binding_show_hide_app')),
     key_binding_show_hide_app_default: normalizeAcceleratorForUI(
       schema.key_binding_show_hide_app.default
@@ -1368,63 +1334,6 @@ ipcMain.handle('get_configuration', () => {
   }
 })
 
-ipcMain.handle('choose_screenshot_directory', async () => {
-  const screenshotDirectory = store.get('screenshot_directory')
-  const fallbackDirrectory = app.getPath('pictures')
-  const dialogOptions: Electron.OpenDialogOptions = {
-    title: t('settings.chooseShotsFolder'),
-    buttonLabel: t('settings.chooseButton'),
-    properties: isMac ? ['openDirectory', 'createDirectory'] : ['openDirectory']
-  }
-
-  if (fs.existsSync(screenshotDirectory)) {
-    dialogOptions.defaultPath = screenshotDirectory
-  } else if (fs.existsSync(fallbackDirrectory)) {
-    dialogOptions.defaultPath = fallbackDirrectory
-  }
-
-  try {
-    const result = await dialog.showOpenDialog(settingsWindow!, dialogOptions)
-    if (result.canceled) {
-      return null
-    }
-
-    const selectedDirectory = result.filePaths[0]
-
-    store.set('screenshot_directory', selectedDirectory)
-
-    return {
-      path: selectedDirectory,
-      isDefault: selectedDirectory === schema.screenshot_directory.default
-    }
-  } catch (error) {
-    dialog.showErrorBox('Unable to select screenshot folder', (error as Error).message)
-    return null
-  }
-})
-
-ipcMain.handle('reset_screenshot_directory', () => {
-  store.reset('screenshot_directory')
-
-  return {
-    path: store.get('screenshot_directory'),
-    isDefault: true
-  }
-})
-
-ipcMain.handle('open_screenshot_directory', async () => {
-  try {
-    const screenshotDirectory = store.get('screenshot_directory')
-    await fs.promises.mkdir(screenshotDirectory, { recursive: true })
-
-    shell.openPath(screenshotDirectory)
-  } catch (error) {
-    dialog.showErrorBox('Unable to open screenshot folder', (error as Error).message)
-  }
-
-  return null
-})
-
 ipcMain.handle('can_register_shortcut', async (_event, value) => {
   rawLog('Checking shortcut registration:', value)
 
@@ -1435,7 +1344,6 @@ ipcMain.handle('can_register_shortcut', async (_event, value) => {
     store.get('key_binding_show_hide_toolbar'),
     store.get('key_binding_show_hide_whiteboard'),
     store.get('key_binding_clear_desk'),
-    KEY_MAKE_SCREENSHOT,
     KEY_START_ZOOM
   ].filter((s) => s && s !== KEY_NULL)
 
@@ -1939,31 +1847,6 @@ function quitApp() {
   })
 }
 
-function screenshotTimecode4(date: Date) {
-  let value = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() // 0..86399
-
-  let code = ''
-  for (let i = 0; i < 4; i++) {
-    code = String.fromCharCode(97 + (value % 26)) + code
-    value = Math.floor(value / 26)
-  }
-
-  return code
-}
-
-function screenshotFilename(withUniqSuffix = false) {
-  const date = new Date()
-
-  const yyyy = date.getFullYear()
-  const mm = (date.getMonth() + 1).toString().padStart(2, '0')
-  const dd = date.getDate().toString().padStart(2, '0')
-
-  const code = screenshotTimecode4(date)
-  const suffix = withUniqSuffix ? `-${Date.now()}` : ''
-
-  return `Draw-${yyyy}${mm}${dd}-${code}${suffix}.png`
-}
-
 async function captureDisplayImage(display: Electron.Display) {
   if (isMac) {
     const status = systemPreferences.getMediaAccessStatus('screen')
@@ -2033,59 +1916,6 @@ async function captureMainWindowImage() {
     width: cropWidth,
     height: cropHeight
   })
-}
-
-async function makeScreenshot() {
-  if (zoomMode || zoomModeStarting) {
-    return
-  }
-
-  if (!drawingMode) {
-    enableDrawMode()
-  }
-
-  try {
-    rawLog('Exporting as PNG...')
-
-    const currentDisplay = getLockedMonitor() || getActiveMonitor() || getUnderCursorMonitor()
-    const image = await captureDisplayImage(currentDisplay)
-    const imagePng = image.toPNG()
-
-    const screenshotDirectory = store.get('screenshot_directory')
-    await fs.promises.mkdir(screenshotDirectory, { recursive: true })
-
-    let screenshotName = screenshotFilename()
-    let savePath = path.join(screenshotDirectory, screenshotName)
-
-    if (fs.existsSync(savePath)) {
-      screenshotName = screenshotFilename(true)
-      savePath = path.join(screenshotDirectory, screenshotName)
-    }
-
-    mainWindow.webContents.send('screenshot_flash')
-
-    await fs.promises.writeFile(savePath, imagePng)
-
-    try {
-      clipboard.writeImage(nativeImage.createFromBuffer(imagePng))
-    } catch {}
-
-    sendNotification({
-      title: isMac ? t('notify.openInFinder') : t('notify.openFolder'),
-      body: savePath,
-      button_label: t('settings.open'),
-      button_action: 'open_screenshot',
-      button_data: screenshotName
-    })
-  } catch (error) {
-    sendNotification({
-      title: t('notify.exportFailed'),
-      body: (error as Error).message,
-      button_label: isMac ? t('notify.settings') : null,
-      button_action: isMac ? 'open_security_preferences' : null,
-      button_data: null
-    })
-  }
 }
 
 function sendNotification(data: Record<string, unknown>) {

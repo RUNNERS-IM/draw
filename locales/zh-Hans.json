@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "快捷键仍然可用。要再次打开设置，请从“应用程序”文件夹打开 Draw。",
   "settings.ok": "好",
   "settings.cancel": "取消",
-  "settings.saveShots": "屏幕截图保存到",
-  "settings.open": "打开",
-  "settings.choose": "选择…",
   "settings.resetAll": "恢复默认设置",
   "settings.resetAllButton": "全部还原",
   "figure.sharp": "直角",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "右键: 继续 · Esc: 退出",
   "settings.recordShortcut": "设置快捷键",
   "settings.recordingShortcut": "请按下按键…",
-  "notify.openInFinder": "点按以在访达中打开",
-  "notify.openFolder": "点击打开文件夹",
   "notify.zoomFailed": "无法截取放大画面",
-  "notify.exportFailed": "无法导出图片",
-  "notify.settings": "设置",
-  "settings.chooseShotsFolder": "选择截图文件夹",
-  "settings.chooseButton": "选择"
+  "notify.settings": "设置"
 }

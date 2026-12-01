@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "ستظل الاختصارات تعمل. لفتح الإعدادات مرة أخرى، افتح Draw من مجلد التطبيقات.",
   "settings.ok": "حسنًا",
   "settings.cancel": "إلغاء",
-  "settings.saveShots": "حفظ لقطات الشاشة في",
-  "settings.open": "فتح",
-  "settings.choose": "اختيار…",
   "settings.resetAll": "إعادة إلى الإعدادات الافتراضية",
   "settings.resetAllButton": "إعادة تعيين الكل",
   "figure.sharp": "حادة",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "انقر بالزر الأيمن للمتابعة · Esc للخروج",
   "settings.recordShortcut": "سجّل اختصارًا",
   "settings.recordingShortcut": "اضغط على المفاتيح…",
-  "notify.openInFinder": "انقر للفتح في Finder",
-  "notify.openFolder": "انقر لفتح المجلد",
   "notify.zoomFailed": "تعذّر التقاط الشاشة المكبّرة",
-  "notify.exportFailed": "تعذّر حفظ الصورة",
-  "notify.settings": "الإعدادات",
-  "settings.chooseShotsFolder": "اختر مجلد لقطات الشاشة",
-  "settings.chooseButton": "اختيار"
+  "notify.settings": "الإعدادات"
 }
