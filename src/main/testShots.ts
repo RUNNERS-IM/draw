@@ -285,6 +285,32 @@ async function drawScenes(pass: TestShotPass, app: any) {
   await shot(panelWindow, 'menu', '패널-그리는중')
   note(`패널 줄(그리는 중): ${await panelRows()}`)
   app.hidePanel()
+  await wait(400)
+
+  // 화이트보드: 켠 모습, 설정 칸(바탕색 · 진하기 · 무늬 간격 · 무늬), 크기 · 자리 바꾸기 틀. 글이 언어마다 나오는지 본다.
+  const board = (script: string) => mainWindow.webContents.executeJavaScript(script)
+  mainWindow.webContents.send('toggle_whiteboard')
+  await wait(600)
+  await shot(mainWindow, 'main', '화이트보드')
+  await board("document.querySelector('.whiteboard-toggle')?.click()")
+  await wait(500)
+  note(
+    `화이트보드 설정 칸: ${await board("[...document.querySelectorAll('.whiteboard-sidebar__head, .whiteboard-sidebar__label, .whiteboard-sidebar__theme, .whiteboard-sidebar__style')].map((el) => el.textContent.trim()).join(' | ')")}`
+  )
+  await shot(mainWindow, 'main', '화이트보드-설정')
+  await board("document.querySelector('.whiteboard-sidebar__label-link')?.click()")
+  await wait(500)
+  note(
+    `화이트보드 크기 틀 안내: ${await board("document.querySelector('.whiteboard-resize-frame__hint')?.textContent ?? '(없음)'")}`
+  )
+  await shot(mainWindow, 'main', '화이트보드-크기바꾸기')
+  await board(
+    "document.querySelector('.whiteboard-resize-frame')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))"
+  )
+  await wait(400)
+  mainWindow.webContents.send('toggle_whiteboard')
+  await wait(400)
+
   app.enablePointerMode()
   await wait(600)
 }
@@ -321,6 +347,14 @@ async function settingsScenes(pass: TestShotPass, app: any) {
     `설정 › 그리기 첫 줄: 설명 칸 높이=${await page("document.querySelector('.settings-item-description').offsetHeight")}, 단축키 칸 방향=${await page("getComputedStyle(document.querySelector('.hotkey-pill')).direction")}, 글꼴 들어옴=${await page("document.fonts.check('13px Pretendard')")}, 단추 글꼴=${await page("getComputedStyle(document.querySelector('.settings-item-control .button, .settings-item-control select') ?? document.body).fontFamily.split(',')[0]")}`
   )
   note(`설정 › 그리기 위: ${await page(inspectLayout)}`)
+  // 단축키 칸을 누르면 키를 기다리는 동안 「키를 누르세요…」가 그 언어로 나오는지(사진 번호를 바꾸지 않으려고 글로만 본다).
+  await page("document.querySelector('.record-block')?.click()")
+  await wait(300)
+  note(
+    `단축키 칸 누름: ${await page("document.querySelector('.record-block .placeholder')?.textContent ?? '(글 없음)'")}`
+  )
+  await page('document.activeElement?.blur()')
+  await wait(400)
   await shot(settingsWindow, 'settings', '그리기-위')
   await scrollDown()
   note(`설정 › 그리기 아래: ${await page(inspectLayout)}`)
@@ -481,19 +515,44 @@ async function accountScenes(pass: TestShotPass, app: any, settingsWindow: Elect
   await page("[...document.querySelectorAll('.ra-link')].at(-1).click()")
   await wait(300)
   await fill('.ra-field[type=email]', 'kim@example.com')
-  await fill('.ra-field[type=password]', 'wrong123')
+  await fill('.ra-field[type=password]', 'wrong1234')
   await page("document.querySelector('.ra-submit').click()")
   await wait(800)
   note(`로그인 · 틀린 비밀번호: 알림=${await problem()}`)
   await shot(settingsWindow, 'account', '로그인-비밀번호틀림')
 
-  await fill('.ra-field[type=password]', 'draw1234')
-  await page("document.querySelector('.ra-submit').click()")
-  await wait(1000)
+  // kit 0.1.50 시험 서버(relay-dev)는 wrong1234 만 거절한다. 옛 시험 서버는 어떤 비밀번호로도 로그인시켜 창이 이미 닫혀 있다.
+  if (await page("Boolean(document.querySelector('.ra-sheet'))")) {
+    await fill('.ra-field[type=password]', 'draw1234')
+    await page("document.querySelector('.ra-submit').click()")
+    await wait(1000)
+  }
   note(
     `로그인: 메인 계정=${app.account().current()}, 창 제목 줄=${await page("document.querySelector('.settings-item-title')?.textContent")}, 로그인 창 남음=${await page("Boolean(document.querySelector('.ra-sheet'))")}`
   )
   await shot(settingsWindow, 'account', '로그인됨')
+  // 별명 칸(2026-11-19 결정 2B): 30자를 넘기면 서버에 보내기 전에 칸 아래에 알린다.
+  await fill('.account-nickname', '가'.repeat(31))
+  await page(
+    "document.querySelector('.account-nickname').closest('.settings-item').querySelector('.rw-button').click()"
+  )
+  await wait(300)
+  note(
+    `별명 31자: 알림=${await page("document.querySelector('.account-nickname').closest('.settings-item').querySelector('.ra-error')?.textContent ?? '(없음)'")}, 칸 기본 글=${await page("document.querySelector('.account-nickname').placeholder")}`
+  )
+  await shot(settingsWindow, 'account', '별명-너무김')
+  // 시험 서버(kit 0.1.50 relay-dev)의 별명 API 로 실제로 저장하고, 비워 저장하면 기본 이름(이메일 앞부분)으로 돌아오는지 본다.
+  const saveNickname = async (name: string) => {
+    await fill('.account-nickname', name)
+    await page(
+      "document.querySelector('.account-nickname').closest('.settings-item').querySelector('.rw-button').click()"
+    )
+    await wait(800)
+    return `제목 줄=${await page("document.querySelector('.settings-item-title')?.textContent")}, 동그라미=${await page("document.querySelector('.ra-badge')?.textContent")}, 설명 줄=${await page("document.querySelector('.account-nickname').closest('.settings-item').querySelector('.settings-item-description')?.textContent")}`
+  }
+  note(`별명 저장(김러너): ${await saveNickname('김러너')}`)
+  await shot(settingsWindow, 'account', '별명-저장됨')
+  note(`별명 비워 저장: ${await saveNickname('')}`)
   await page("document.querySelector('.ra-badge').click()")
   await wait(400)
   await shot(settingsWindow, 'account', '계정메뉴')
@@ -516,7 +575,7 @@ async function accountScenes(pass: TestShotPass, app: any, settingsWindow: Elect
   )
 }
 
-// 앱 위에 따로 뜨는 것: 업데이트 창(다 받음 · 받는 중), 그림판 알림.
+// 앱 위에 따로 뜨는 것: 업데이트 창(다 받음 · 받는 중 · 깔린 뒤), 그림판 알림.
 async function popupScenes(pass: TestShotPass) {
   const { note, shot } = pass
   // 한 줄은 실제 출시 노트만큼 길게 두어, 낱말 중간에서 줄이 바뀌지 않는지(kit 0.1.43 keep-all) 사진으로 본다.
@@ -541,6 +600,21 @@ async function popupScenes(pass: TestShotPass) {
   await wait(1500)
   await shot(updateWindow(), 'popups', '업데이트창-받는중')
   downloading.close()
+  await wait(300)
+
+  // 저절로 깔린 뒤 처음 열 때의 알림. 「바뀐 점 보기」를 누르면 새 소식이 펼쳐진다.
+  const installed = askUpdate(
+    { version: '2.6.110602', notes, downloading: false, percent: 100, installed: true },
+    false
+  )
+  await wait(1500)
+  await shot(updateWindow(), 'popups', '업데이트창-깔린뒤')
+  await updateWindow().webContents.executeJavaScript(
+    `document.querySelector('.update-buttons .rw-button:not(.default)')?.click()`
+  )
+  await wait(800)
+  await shot(updateWindow(), 'popups', '업데이트창-깔린뒤-바뀐점')
+  installed.close()
   await wait(300)
 
   const mainWindow = BrowserWindow.getAllWindows().find((window) =>
