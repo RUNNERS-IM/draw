@@ -251,6 +251,12 @@ body {
   }
 }
 
+// 계정 칸의 별명 입력칸(2026-11-19 결정 2B). 폭은 Remotrol 설정 › 계정 칸과 같다.
+.account-nickname {
+  width: 180px;
+  box-sizing: border-box;
+}
+
 .settings-section {
   background: var(--rw-box-bg);
   border: 1px solid var(--r-border);
@@ -285,6 +291,10 @@ body {
         font-size: var(--rw-font-small);
         line-height: 14px;
         color: var(--rw-text-secondary);
+        // 설명 줄에 대신 뜨는 알림(별명 30자 넘김 등)은 Remotrol 설정 칸과 같은 kit 위험 글 색
+        &.ra-error {
+          color: var(--r-danger-text);
+        }
       }
     }
 
@@ -362,7 +372,8 @@ body {
 
         .selectbar {
           height: var(--rw-button-height);
-          padding: 0 26px 0 10px;
+          padding-block: 0;
+          padding-inline: 10px 26px;
           border: 1px solid var(--r-border);
           border-radius: var(--rw-small-radius);
           background-color: var(--rw-control-bg);

@@ -7,6 +7,13 @@
   --figure-toolbar-muted-color: #999999;
 }
 
+// 메뉴 바탕은 어두운 화면에서 --toolbar-background-color(#2a2a2a)로 바뀌므로, 아이콘 · 테두리도 큰 도구 막대와 같은 밝은 색으로 바꾼다.
+@media (prefers-color-scheme: dark) {
+  :root {
+    --figure-toolbar-border-color: var(--toolbar-icon-color);
+  }
+}
+
 // Reset button behavior
 #figure-toolbar {
   button {
