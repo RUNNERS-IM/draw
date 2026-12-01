@@ -1,4 +1,4 @@
-# runners-app-kit v0.1.54 e296254. Do not edit these files here; change runners-app-kit and copy again.
+# runners-app-kit v0.1.54 8646b2a. Do not edit these files here; change runners-app-kit and copy again.
 9fefb27359355bc1a612c6d1cf798a14e4c942e1107655b0051f58b311b7201d  bump-release.ts
 4e98767eb82b8c1bba78c4f0f28006f8c02034b540ddcdca9d5d08053ea1ebc0  version-parts.cjs
 a5181c7bdcac658c9d414b6d343b37e528407165f151d1257844eb93b73312cf  check.mjs
