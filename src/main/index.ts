@@ -19,6 +19,7 @@ import Store from 'electron-store'
 import { isDeepStrictEqual } from 'node:util'
 import fs from 'node:fs'
 import path from 'node:path'
+import { tmpdir } from 'node:os'
 import { getPointerToolbarOffset, isToolbarReversed } from '../shared/toolbarPosition'
 import { t, setLocale, currentLocale } from '../shared/i18n'
 import { loginItemsAllowed } from './loginItems'
@@ -26,6 +27,19 @@ import { startUpdates, checkNow } from './updates'
 import { startAccount, accountForTest } from './account'
 import { prepareTestShots, readTestShots } from './runners/test-shots'
 import { runDrawTestShots } from './testShots'
+import { allowsShotAccount, runDrawLiveStartup } from './test-shot-isolation'
+
+// 시험 촬영 모드(RUNNERS_TEST_SHOTS). 출시 빌드에는 들어가지 않는다.
+const testShots = DRAW_TEST_BUILD ? readTestShots() : null
+prepareTestShots(testShots, app.commandLine)
+const videoShots = testShots?.scopes.includes('video') ?? false
+const shotData = testShots ? fs.mkdtempSync(path.join(tmpdir(), 'draw-test-shots-')) : null
+if (shotData) {
+  app.setPath('userData', shotData)
+  app.on('quit', () => {
+    fs.rmSync(shotData, { recursive: true, force: true })
+  })
+}
 
 const isDevelopment = process.env.NODE_ENV === 'development'
 const isDebugLoggingEnabled = process.env.DRAW_DEBUG === '1'
@@ -285,6 +299,15 @@ const store = new Store<Record<string, any>>({
   schema: schema as any
 })
 
+if (videoShots) {
+  store.set({
+    show_drawing_border: false,
+    tool_bar_x: 7,
+    tool_bar_y: 40,
+    cute_cursor_mode: 'hidden'
+  })
+}
+
 store.onDidChange('show_tool_bar', () => {
   updateExternalToolbarVisibility()
   updateContextMenu()
@@ -450,6 +473,9 @@ function registerTrayTheme() {
 
 // 「메뉴 막대에 아이콘 보이기」를 끄면 아이콘을 없앤다. 다시 열 때는 Split 처럼 Draw 를 한 번 더 열면 설정이 뜬다.
 function updateTray() {
+  if (testShots) {
+    return
+  }
   if (!store.get('show_tray_icon')) {
     hidePanel()
     tray?.destroy()
@@ -517,7 +543,7 @@ function createPanelWindow() {
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: true,
-    alwaysOnTop: true,
+    alwaysOnTop: !videoShots,
     hasShadow: true,
     roundedCorners: true,
     title: 'Draw',
@@ -593,7 +619,7 @@ function togglePanel() {
 
 function showPanel() {
   // 클릭 모드로 돌아올 때 앱을 숨기므로(releaseFocusBack), 먼저 숨김을 풀어야 패널이 보인다.
-  if (isMac && app.isHidden()) {
+  if (!videoShots && isMac && app.isHidden()) {
     app.show()
   }
 
@@ -685,7 +711,10 @@ function createMainWindow() {
   let isResizable = false
   let hasDevTools = false
 
-  if (isDevelopment) {
+  if (videoShots) {
+    displayWidth = 580
+    displayHeight = 552
+  } else if (isDevelopment) {
     displayWidth = 500
     displayHeight = 500
     isResizable = true
@@ -705,20 +734,23 @@ function createMainWindow() {
     maximizable: false,
     frame: false,
     hasShadow: false,
-    alwaysOnTop: true,
+    alwaysOnTop: !videoShots,
     skipTaskbar: true,
     opacity: 0.9999999, // Fix transparency rendering artifacts
     autoHideMenuBar: true,
     webPreferences: {
       devTools: hasDevTools,
+      backgroundThrottling: !videoShots,
       nodeIntegration: false,
       preload: preloadPath('app_page')
     }
   })
 
   mainWindow.loadURL(pageUrl('app_page'))
-  mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
-  mainWindow.setAlwaysOnTop(true)
+  if (!videoShots) {
+    mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+    mainWindow.setAlwaysOnTop(true)
+  }
 
   mainWindow.on('close', function (event) {
     rawLog('Main window: on close')
@@ -774,7 +806,7 @@ function createExtendedToolbarWindow() {
     maximizable: false,
     frame: false,
     hasShadow: false,
-    alwaysOnTop: true,
+    alwaysOnTop: !videoShots,
     skipTaskbar: true,
     opacity: 0.9999999, // Fix transparency rendering artifacts
     autoHideMenuBar: true,
@@ -786,8 +818,10 @@ function createExtendedToolbarWindow() {
   })
 
   extendedToolbarWindow.loadURL(pageUrl('extended_toolbar_page'))
-  extendedToolbarWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
-  extendedToolbarWindow.setAlwaysOnTop(true)
+  if (!videoShots) {
+    extendedToolbarWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+    extendedToolbarWindow.setAlwaysOnTop(true)
+  }
 
   extendedToolbarWindow.on('close', function (event) {
     rawLog('Extended toolbar window: on close')
@@ -951,10 +985,6 @@ app.on('activate', () => {
 
 app.commandLine.appendSwitch('disable-pinch')
 
-// 시험 촬영 모드(RUNNERS_TEST_SHOTS). 출시 빌드에는 들어가지 않는다.
-const testShots = DRAW_TEST_BUILD ? readTestShots() : null
-prepareTestShots(testShots, app.commandLine)
-
 app.whenReady().then(() => {
   setLocale(
     testShots ? [testShots.langs[0]] : [...app.getPreferredSystemLanguages(), app.getLocale()]
@@ -962,21 +992,28 @@ app.whenReady().then(() => {
 
   hideDock()
 
-  startAsHiddenCheck()
-
-  applyLaunchOnLoginDefault()
-
-  startAccount()
-
-  logDisplays()
+  runDrawLiveStartup(Boolean(testShots), () => {
+    startAsHiddenCheck()
+    applyLaunchOnLoginDefault()
+    startAccount()
+    logDisplays()
+  })
+  if (testShots && !videoShots && allowsShotAccount(process.env.DRAW_API_URL)) {
+    startAccount()
+  } else if (testShots) {
+    ipcMain.handle('account_email', () => null)
+    ipcMain.handle('account_profile', () => ({ email: null, nickname: null, custom: false }))
+  }
 
   createMainWindow()
   createExtendedToolbarWindow()
   createPanelWindow()
 
   setApplicationMenu()
-  registerTrayTheme()
-  updateTray()
+  runDrawLiveStartup(Boolean(testShots), () => {
+    registerTrayTheme()
+    updateTray()
+  })
   updateContextMenu()
 
   // 아이콘을 숨겨 둔 채 켜면 되돌릴 길이 보이도록 설정을 연다(Split 과 같음).
@@ -984,12 +1021,14 @@ app.whenReady().then(() => {
     showSettingsWindow('general')
   }
 
-  startUpdates({
-    store,
-    beforeInstall: () => {
-      isQuitting = true
-      flushExtendedToolbarPosition()
-    }
+  runDrawLiveStartup(Boolean(testShots), () => {
+    startUpdates({
+      store,
+      beforeInstall: () => {
+        isQuitting = true
+        flushExtendedToolbarPosition()
+      }
+    })
   })
 
   if (DRAW_TEST_BUILD && testShots) {
@@ -1015,13 +1054,13 @@ app.whenReady().then(() => {
     })
   }
 
-  registerGlobalShortcuts()
-
-  setApplicationName()
-
-  screen.on('display-added', handleDisplayChange)
-  screen.on('display-removed', handleDisplayChange)
-  screen.on('display-metrics-changed', handleDisplayChange)
+  runDrawLiveStartup(Boolean(testShots), () => {
+    registerGlobalShortcuts()
+    setApplicationName()
+    screen.on('display-added', handleDisplayChange)
+    screen.on('display-removed', handleDisplayChange)
+    screen.on('display-metrics-changed', handleDisplayChange)
+  })
 })
 
 app.on('before-quit', () => {
@@ -1564,6 +1603,9 @@ function updateToolbarPositionInRenderer() {
 }
 
 function registerGlobalShortcuts() {
+  if (testShots) {
+    return
+  }
   rawLog('REGISTER global shortcuts...')
 
   const keyApp = store.get('key_binding_show_hide_app')
@@ -1932,6 +1974,9 @@ function hideWindow(targetWindow: Electron.BrowserWindow) {
 }
 
 function showWindow(targetWindow: Electron.BrowserWindow, { inactive = false } = {}) {
+  if (videoShots) {
+    return
+  }
   targetWindow.setOpacity(0)
 
   try {
@@ -1947,7 +1992,7 @@ function showWindow(targetWindow: Electron.BrowserWindow, { inactive = false } =
 }
 
 function releaseFocusBack() {
-  if (!isMac) {
+  if (videoShots || !isMac) {
     return
   }
 
@@ -2011,7 +2056,7 @@ function scheduleStoreToolbarPositionFromExtendedWindow() {
 
 // - Enable Draw Mode (Click by Main Button or from Tray)
 function showMainWindow() {
-  if (isMac && app.isHidden()) {
+  if (!videoShots && isMac && app.isHidden()) {
     app.show()
   }
 

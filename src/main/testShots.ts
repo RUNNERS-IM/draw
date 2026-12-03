@@ -15,6 +15,8 @@ import {
   type TestShotsConfig
 } from './runners/test-shots'
 import { askUpdate } from './updates'
+import { allowsShotAccount } from './test-shot-isolation'
+import { drawTestVideos } from './testShotVideos'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -169,6 +171,14 @@ export async function runDrawTestShots(config: TestShotsConfig, app: any) {
     nativeTheme,
     setLanguage: (lang) => app.setLanguage(lang),
     scenes: async (pass) => {
+      if (pass.wants('video')) {
+        const windows = app.getWindows()
+        await waitForElement(windows.mainWindow, '#toolbar', '영상 그림판')
+        await drawTestVideos(pass, windows)
+        if (config.scopes.length === 1) {
+          return
+        }
+      }
       if (firstPass) {
         firstPass = false
         await wait(2500)
@@ -259,7 +269,11 @@ async function drawScenes(pass: TestShotPass, app: any) {
     'laser',
     'brush'
   ]) {
-    await waitForElement(mainWindow, '#toolbar .toolbar__panel--full .toolbar__body li', `도구 ${tool}`)
+    await waitForElement(
+      mainWindow,
+      '#toolbar .toolbar__panel--full .toolbar__body li',
+      `도구 ${tool}`
+    )
     send({ type: 'tool', tool })
     await wait(150)
     const active = await mainWindow.webContents.executeJavaScript(
@@ -549,7 +563,7 @@ async function accountScenes(pass: TestShotPass, app: any, settingsWindow: Elect
   note(`계정 만들기 · 비밀번호 abc: 알림=${await problem()}`)
   await shot(settingsWindow, 'account', '계정만들기-비밀번호모양')
 
-  if (!process.env.DRAW_API_URL) {
+  if (!allowsShotAccount(process.env.DRAW_API_URL) || pass.wants('video')) {
     note('시험 서버 없음(DRAW_API_URL): 로그인 · 로그아웃은 건너뜀')
     return
   }
