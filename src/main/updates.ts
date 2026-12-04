@@ -53,7 +53,12 @@ export function startUpdates(options: { store: StoreLike; beforeInstall: () => v
   })
 
   if (process.platform === 'win32' && app.isPackaged) {
-    guardWindowsUpdater(autoUpdater, { app: 'im.runners.draw', channel: 'stable', arch: process.arch, publicKeys: windowsUpdateKeys })
+    guardWindowsUpdater(autoUpdater, {
+      app: 'im.runners.draw',
+      channel: 'stable',
+      arch: process.arch,
+      publicKeys: windowsUpdateKeys
+    })
   }
   updates = createUpdates({
     isPackaged: app.isPackaged,
