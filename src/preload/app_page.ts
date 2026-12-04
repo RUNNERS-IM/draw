@@ -4,6 +4,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 const api = {
   locale: ipcRenderer.sendSync('get_locale'),
+  isMac: process.platform === 'darwin',
 
   // Renderer -> Main
   invokeCloseApp: () => ipcRenderer.invoke('close_app'),

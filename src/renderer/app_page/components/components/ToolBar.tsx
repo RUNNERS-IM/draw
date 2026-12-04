@@ -16,29 +16,9 @@ import {
   getVisibleToolbarPosition
 } from '../../../../shared/toolbarPosition'
 
+import { shortcutLabel } from '../../../../shared/shortcutLabel'
+
 const STICKY_DISTANCE = 15
-
-const humanizedKey = (key: string) => {
-  const keyMap: Record<string, string> = {
-    Meta: '⌘',
-    Control: '⌃',
-    Alt: '⌥',
-    Shift: '⇧'
-  }
-
-  return keyMap[key] || key
-}
-
-const humanizedShortcut = (shortcut: string) => {
-  if (!shortcut) {
-    return null
-  }
-  if (shortcut === '[NULL]') {
-    return null
-  }
-
-  return shortcut.split('+').map(humanizedKey).join('')
-}
 
 const ToolBar = ({
   orientation,
@@ -88,6 +68,7 @@ const ToolBar = ({
   colorList: ColorOption[]
 }) => {
   const { t } = useTranslation()
+  const { isMac } = window.electronAPI
   const toolConfig: Record<string, any> = {
     brush: { title: t('tool.brush'), alias: 'B', mainPanel: '1', subPanel: '1' },
     pen: { title: t('tool.pen'), alias: 'P', mainPanel: '1', subPanel: '2' },
@@ -104,8 +85,11 @@ const ToolBar = ({
     eraser: { title: t('tool.eraser'), alias: 'E', mainPanel: '7' },
     color: { title: t('tool.color'), mainPanel: '8', disabledFor: ['laser', 'eraser'] },
     brushSize: { title: t('tool.brushSize'), mainPanel: '8' },
-    undo: { title: t('tool.undo'), mainPanel: '⌘Z' },
-    clearDesk: { title: t('tool.clear'), mainPanel: humanizedShortcut(clearDeskShortcut) }
+    undo: {
+      title: t('tool.undo'),
+      mainPanel: shortcutLabel(isMac ? 'Meta+Z' : 'Control+Z', isMac)
+    },
+    clearDesk: { title: t('tool.clear'), mainPanel: shortcutLabel(clearDeskShortcut, isMac) }
   }
 
   const toolbarTools: [string, React.ReactNode][] = [
