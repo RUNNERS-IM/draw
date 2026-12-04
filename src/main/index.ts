@@ -20,7 +20,13 @@ import { isDeepStrictEqual } from 'node:util'
 import fs from 'node:fs'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
-import { getPointerToolbarOffset, isToolbarReversed } from '../shared/toolbarPosition'
+import {
+  getPointerToolbarOffset,
+  getPointerToolbarPosition,
+  isToolbarReversed,
+  type ToolbarPosition
+} from '../shared/toolbarPosition'
+import { fixedDrawingDisplay, startDrawingDisplay } from '../shared/drawingDisplay'
 import { t, setLocale, currentLocale } from '../shared/i18n'
 import { loginItemsAllowed } from './loginItems'
 import { startUpdates, checkNow } from './updates'
@@ -344,6 +350,7 @@ let drawingMode = false
 let zoomMode = false
 let zoomModeStarting = false
 
+let placedToolbarPosition: ToolbarPosition | undefined
 let extendedToolbarPositionStoreTimeout: ReturnType<typeof setTimeout> | null = null
 
 const iconSrc = {
@@ -848,6 +855,11 @@ function createExtendedToolbarWindow() {
 
   extendedToolbarWindow.on('moved', () => {
     updateExtendedToolbarDirection()
+    const { x, y } = extendedToolbarWindow.getBounds()
+    if (placedToolbarPosition?.x === x && placedToolbarPosition.y === y) {
+      return
+    }
+    placedToolbarPosition = undefined
     scheduleStoreToolbarPositionFromExtendedWindow()
   })
 
@@ -1253,6 +1265,12 @@ ipcMain.handle('close_app', () => {
   hideApp()
 
   return null
+})
+
+ipcMain.handle('enable_pointer_mode', (event) => {
+  if (event.sender === mainWindow?.webContents && drawingMode) {
+    enablePointerMode()
+  }
 })
 
 ipcMain.handle('toggle_draw_or_pointer_window', () => {
@@ -2060,7 +2078,11 @@ function showMainWindow() {
     app.show()
   }
 
-  const currentDisplay = getLockedMonitor() || getUnderToolbarMonitor() || getUnderCursorMonitor()
+  const currentDisplay = startDrawingDisplay(
+    store.get('drawing_monitor'),
+    screen.getAllDisplays(),
+    getUnderCursorMonitor
+  )
 
   updateMainWindowPosition(currentDisplay)
 
@@ -2082,9 +2104,9 @@ function updateMainWindowPosition(display: Electron.Display) {
     })
   }
 
-  mainWindow.reload()
-
+  // 창 크기만 바꿔 화면 안의 그림과 실행 취소 기록을 유지한다.
   store.set('active_monitor_id', display.id)
+  updateToolbarPositionInRenderer()
 }
 
 // - Cold Start
@@ -2134,29 +2156,19 @@ function updateExtendedToolbarDirection() {
 }
 
 function updateExtendedToolbarWindowPosition(display: Electron.Display) {
-  const { x: displayX, y: displayY } = display.workArea
-  const offset = getPointerToolbarOffset(
+  placedToolbarPosition = getPointerToolbarPosition(
+    { x: store.get('tool_bar_x'), y: store.get('tool_bar_y') },
+    display.workArea,
+    getExtendedToolbarWindowSize(),
     store.get('tool_bar_orientation'),
     EXTENDED_TOOLBAR_WINDOW_MARGIN
   )
-
-  extendedToolbarWindow.setBounds({
-    x: displayX + store.get('tool_bar_x') - offset.x,
-    y: displayY + store.get('tool_bar_y') - offset.y
-  })
+  extendedToolbarWindow.setBounds(placedToolbarPosition)
   updateExtendedToolbarDirection()
 }
 
 function getLockedMonitor() {
-  const drawingMonitorOptions = store.get('drawing_monitor')
-
-  if (drawingMonitorOptions.mode === 'fixed') {
-    return screen
-      .getAllDisplays()
-      .find((display) => String(display.id) === drawingMonitorOptions.display_id)
-  }
-
-  return null
+  return fixedDrawingDisplay(store.get('drawing_monitor'), screen.getAllDisplays())
 }
 
 function getActiveMonitor() {

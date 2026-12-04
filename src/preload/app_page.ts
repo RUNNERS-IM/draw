@@ -8,7 +8,7 @@ const api = {
 
   // Renderer -> Main
   invokeCloseApp: () => ipcRenderer.invoke('close_app'),
-  invokePointerMode: () => ipcRenderer.invoke('toggle_draw_or_pointer_window'),
+  invokePointerMode: () => ipcRenderer.invoke('enable_pointer_mode'),
   invokeOpenSettings: () => ipcRenderer.invoke('open_settings'),
   invokeRequestZoomStart: () => ipcRenderer.invoke('request_zoom_start'),
   invokeCaptureZoomImage: () => ipcRenderer.invoke('capture_zoom_image'),

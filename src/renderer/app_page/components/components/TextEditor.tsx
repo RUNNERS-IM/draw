@@ -1,3 +1,4 @@
+import { isSingleEscape } from '../utils/escapeKey'
 import type { Callback, ColorOption } from '../types'
 import './TextEditor.scss'
 
@@ -23,7 +24,9 @@ const TextEditor = ({
     }
 
     const handleKeyDown = (e: any) => {
-      if (e.key === 'Escape') {
+      if (isSingleEscape(e)) {
+        e.preventDefault()
+        e.stopPropagation()
         textArea.blur()
       }
     }

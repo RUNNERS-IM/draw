@@ -1,7 +1,7 @@
 import type { Callback, ColorOption, Figure, FigureInfo } from '../types'
 import './DrawDesk.scss'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { palmMinContactArea, palmMinContactLength } from '../constants'
 import { getMouseCoordinates } from '../utils/general'
 import {
@@ -25,6 +25,10 @@ import {
   drawEraserTail,
   drawText
 } from './drawer/figures'
+
+function getCanvasViewport() {
+  return { width: window.innerWidth, height: window.innerHeight, dpr: window.devicePixelRatio || 1 }
+}
 
 const DrawDesk = ({
   allFigures,
@@ -65,20 +69,42 @@ const DrawDesk = ({
   const prevToolRef = useRef<any>(null)
   const simulateKeyDown = useRef(false)
 
-  const dpr = window.devicePixelRatio || 1
+  const [viewport, setViewport] = useState(getCanvasViewport)
+  const { width, height, dpr } = viewport
 
   useEffect(() => {
+    const resolution = window.matchMedia(`(resolution: ${dpr}dppx)`)
+    const refresh = () => {
+      const next = getCanvasViewport()
+      setViewport((previous) =>
+        previous.width === next.width &&
+        previous.height === next.height &&
+        previous.dpr === next.dpr
+          ? previous
+          : next
+      )
+    }
+    window.addEventListener('resize', refresh)
+    resolution.addEventListener('change', refresh)
+    refresh()
+    return () => {
+      window.removeEventListener('resize', refresh)
+      resolution.removeEventListener('change', refresh)
+    }
+  }, [dpr])
+
+  useLayoutEffect(() => {
     // Main canvas layer setup
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
 
-    canvas.width = Math.floor(window.innerWidth * dpr)
-    canvas.height = Math.floor(window.innerHeight * dpr)
+    canvas.width = Math.floor(width * dpr)
+    canvas.height = Math.floor(height * dpr)
 
     ctx.scale(dpr, dpr)
 
-    canvas.style.width = `${window.innerWidth}px`
-    canvas.style.height = `${window.innerHeight}px`
+    canvas.style.width = `${width}px`
+    canvas.style.height = `${height}px`
 
     // Offscreen canvas layer setup
     if (!offscreenCanvasRef.current) {
@@ -92,7 +118,7 @@ const DrawDesk = ({
     offscreenCanvas.height = canvas.height
 
     offCtx.scale(dpr, dpr)
-  }, [])
+  }, [width, height, dpr])
 
   useEffect(() => {
     draw(
@@ -111,7 +137,8 @@ const DrawDesk = ({
     allEraserFigures,
     activeFigureInfo,
     fadeOpacity,
-    colorList
+    colorList,
+    viewport
   ])
 
   const draw = (
