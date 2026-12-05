@@ -43,14 +43,24 @@ export const askUpdate = updateWindow.askUpdate
 
 let updates: ReturnType<typeof createUpdates> | null = null
 
-export function startUpdates(options: { store: StoreLike; beforeInstall: () => void }) {
-  const { store } = options
-
+// 업데이트 창이 묻고 답하는 통로. 시험 촬영판은 startUpdates 를 건너뛰어도 창을 띄우므로 따로 등록한다.
+let updatePageReady = false
+export function registerUpdatePage() {
+  if (updatePageReady) {
+    return
+  }
+  updatePageReady = true
   ipcMain.handle('update_offer', () => updateWindow.offer())
   ipcMain.handle('update_answer', (_event, value) => {
     updateWindow.answer(value)
     return null
   })
+}
+
+export function startUpdates(options: { store: StoreLike; beforeInstall: () => void }) {
+  const { store } = options
+
+  registerUpdatePage()
 
   if (process.platform === 'win32' && app.isPackaged) {
     guardWindowsUpdater(autoUpdater, {
