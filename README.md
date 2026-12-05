@@ -40,7 +40,7 @@ Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Inte
 | ⌘⇧A | Start or stop drawing |
 | ⌘T | Show or hide the toolbar |
 | ⌘K | Clear the screen |
-| Esc Esc | Back to click mode |
+| Esc | Back to click mode |
 | 1 – 7 | Pen · highlighter · arrow · rectangle · oval · text · eraser |
 | P · H · A · R · O · T · E · L | Pen · highlighter · arrow · rectangle · oval · text · eraser · laser |
 | B · D | Brush · diamond |

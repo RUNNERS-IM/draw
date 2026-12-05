@@ -1,3 +1,4 @@
+import { isSingleEscape } from './utils/escapeKey'
 import type { ComponentType } from 'react'
 import type { Figure, Point } from './types'
 import '../../../runners-account/runners-window.css'
@@ -73,7 +74,6 @@ import {
   widthList,
   minObjectDistance,
   pastCooldownMs,
-  escDoubleTapMs,
   updateStoreDelay,
   initialZoomIndex
 } from './constants'
@@ -327,7 +327,6 @@ const Application = (settings: any) => {
   }, [])
 
   const lastPasteAtRef = useRef(0)
-  const lastEscapeAtRef = useRef(0)
   const lastZoomShortcutAtRef = useRef(0)
 
   useEffect(() => {
@@ -349,6 +348,10 @@ const Application = (settings: any) => {
 
   const handleKeyDown = useCallback(
     (event: any) => {
+      if (event.defaultPrevented) {
+        return
+      }
+
       if (zoomInfo.status === 'capturing' || zoomInfo.status === 'exiting') {
         event.preventDefault()
         return
@@ -601,7 +604,7 @@ const Application = (settings: any) => {
           break
         }
         case 'escape': {
-          if (eventRepeat) {
+          if (!isSingleEscape(event)) {
             break
           }
 
@@ -621,13 +624,8 @@ const Application = (settings: any) => {
             break
           }
 
-          const now = Date.now()
-          if (now - lastEscapeAtRef.current < escDoubleTapMs) {
-            lastEscapeAtRef.current = 0
-            invokePointerMode()
-          } else {
-            lastEscapeAtRef.current = now
-          }
+          event.preventDefault()
+          invokePointerMode()
 
           break
         }

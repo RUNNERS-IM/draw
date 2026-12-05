@@ -46,3 +46,18 @@ export function getVisibleToolbarPosition(
     y: Math.max(margin, Math.min(top, maxTop)) + offsetY
   }
 }
+
+// Native window coordinates are in logical pixels, just like the saved toolbar anchor.
+export function getPointerToolbarPosition(
+  anchor: ToolbarPosition,
+  workArea: ToolbarPosition & ToolbarViewport,
+  size: ToolbarViewport,
+  orientation: string,
+  margin: number
+): ToolbarPosition {
+  const offset = getPointerToolbarOffset(orientation, margin)
+  return {
+    x: workArea.x + Math.max(0, Math.min(anchor.x - offset.x, workArea.width - size.width)),
+    y: workArea.y + Math.max(0, Math.min(anchor.y - offset.y, workArea.height - size.height))
+  }
+}
