@@ -29,7 +29,7 @@ import {
 import { fixedDrawingDisplay, startDrawingDisplay } from '../shared/drawingDisplay'
 import { t, setLocale, currentLocale } from '../shared/i18n'
 import { loginItemsAllowed } from './loginItems'
-import { startUpdates, checkNow } from './updates'
+import { startUpdates, checkNow, registerUpdatePage } from './updates'
 import { startAccount, accountForTest } from './account'
 import { prepareTestShots, readTestShots } from './runners/test-shots'
 import { runDrawTestShots } from './testShots'
@@ -1033,6 +1033,7 @@ app.whenReady().then(() => {
     showSettingsWindow('general')
   }
 
+  registerUpdatePage()
   runDrawLiveStartup(Boolean(testShots), () => {
     startUpdates({
       store,
