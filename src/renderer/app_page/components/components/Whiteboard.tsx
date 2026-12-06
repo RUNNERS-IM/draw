@@ -1,3 +1,4 @@
+import { whiteboardKeyAction } from '../utils/escapeKey'
 import type { Callback } from '../types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './Whiteboard.scss'
@@ -250,26 +251,26 @@ const Whiteboard = ({
       return
     }
 
-    const handleKeyDown = (event: any) => {
-      if (isResizeMode && ['Enter', 'Escape'].includes(event.key)) {
-        event.preventDefault()
-        event.stopPropagation()
-
-        handleApplyResizeMode()
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const editingText = event.target instanceof HTMLElement && event.target.isContentEditable
+      const action = whiteboardKeyAction(event, isResizeMode, isSidebarOpen, editingText)
+      if (!action) {
         return
       }
 
-      if (isSidebarOpen && event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-
+      event.preventDefault()
+      event.stopPropagation()
+      if (action === 'finish-resize') {
+        handleApplyResizeMode()
+      } else {
         setIsSidebarOpen(false)
       }
     }
 
-    window.addEventListener('keydown', handleKeyDown)
+    // 앱 공용 키 처리보다 먼저 화이트보드의 Esc를 소비한다.
+    window.addEventListener('keydown', handleKeyDown, true)
 
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown, true)
   }, [handleApplyResizeMode, isResizeMode, isSidebarOpen])
 
   const handleClickResize = () => {

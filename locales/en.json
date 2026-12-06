@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Shortcuts keep working. To open settings again, open Draw from the Applications folder.",
   "settings.ok": "OK",
   "settings.cancel": "Cancel",
-  "settings.saveShots": "Save screenshots to",
-  "settings.open": "Open",
-  "settings.choose": "Choose…",
   "settings.resetAll": "Reset to defaults",
   "settings.resetAllButton": "Reset All",
   "figure.sharp": "Sharp",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Right-click to resume · Esc to exit",
   "settings.recordShortcut": "Record shortcut",
   "settings.recordingShortcut": "Recording…",
-  "notify.openInFinder": "Click to open in Finder",
-  "notify.openFolder": "Click to open folder",
   "notify.zoomFailed": "Zoom capture failed",
-  "notify.exportFailed": "Image export failed",
-  "notify.settings": "Settings",
-  "settings.chooseShotsFolder": "Choose screenshot folder",
-  "settings.chooseButton": "Choose"
+  "notify.settings": "Settings"
 }

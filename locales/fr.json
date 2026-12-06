@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Les raccourcis continuent de fonctionner. Pour rouvrir les réglages, ouvrez Draw depuis le dossier Applications.",
   "settings.ok": "OK",
   "settings.cancel": "Annuler",
-  "settings.saveShots": "Enregistrer les captures dans",
-  "settings.open": "Ouvrir",
-  "settings.choose": "Choisir…",
   "settings.resetAll": "Rétablir les réglages par défaut",
   "settings.resetAllButton": "Tout réinitialiser",
   "figure.sharp": "Anguleux",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Clic droit pour reprendre · Échap pour quitter",
   "settings.recordShortcut": "Enregistrer un raccourci",
   "settings.recordingShortcut": "Appuyez sur les touches…",
-  "notify.openInFinder": "Cliquez pour ouvrir dans le Finder",
-  "notify.openFolder": "Cliquez pour ouvrir le dossier",
   "notify.zoomFailed": "Échec de la capture du zoom",
-  "notify.exportFailed": "Échec de l’export de l’image",
-  "notify.settings": "Réglages",
-  "settings.chooseShotsFolder": "Choisir le dossier des captures",
-  "settings.chooseButton": "Choisir"
+  "notify.settings": "Réglages"
 }

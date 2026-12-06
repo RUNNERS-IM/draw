@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Сочетания клавиш продолжат работать. Чтобы снова открыть настройки, откройте Draw из папки «Программы».",
   "settings.ok": "ОК",
   "settings.cancel": "Отменить",
-  "settings.saveShots": "Сохранять снимки экрана в",
-  "settings.open": "Открыть",
-  "settings.choose": "Выбрать…",
   "settings.resetAll": "Вернуть настройки по умолчанию",
   "settings.resetAllButton": "Сбросить всё",
   "figure.sharp": "Острые",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Правый щелчок: продолжить · Esc: выйти",
   "settings.recordShortcut": "Записать сочетание",
   "settings.recordingShortcut": "Нажмите клавиши…",
-  "notify.openInFinder": "Нажмите, чтобы открыть в Finder",
-  "notify.openFolder": "Нажмите, чтобы открыть папку",
   "notify.zoomFailed": "Не удалось снять увеличенный экран",
-  "notify.exportFailed": "Не удалось сохранить изображение",
-  "notify.settings": "Настройки",
-  "settings.chooseShotsFolder": "Выберите папку для снимков экрана",
-  "settings.chooseButton": "Выбрать"
+  "notify.settings": "Настройки"
 }

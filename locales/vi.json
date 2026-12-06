@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "Phím tắt vẫn hoạt động. Để mở lại cài đặt, hãy mở Draw từ thư mục Ứng dụng.",
   "settings.ok": "OK",
   "settings.cancel": "Hủy",
-  "settings.saveShots": "Lưu ảnh chụp màn hình vào",
-  "settings.open": "Mở",
-  "settings.choose": "Chọn…",
   "settings.resetAll": "Đặt lại về mặc định",
   "settings.resetAllButton": "Đặt lại tất cả",
   "figure.sharp": "Góc nhọn",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "Nhấp phải: tiếp tục · Esc: thoát",
   "settings.recordShortcut": "Ghi phím tắt",
   "settings.recordingShortcut": "Nhấn phím…",
-  "notify.openInFinder": "Nhấp để mở trong Finder",
-  "notify.openFolder": "Nhấp để mở thư mục",
   "notify.zoomFailed": "Không chụp được màn hình phóng to",
-  "notify.exportFailed": "Không lưu được hình ảnh",
-  "notify.settings": "Cài đặt",
-  "settings.chooseShotsFolder": "Chọn thư mục ảnh chụp màn hình",
-  "settings.chooseButton": "Chọn"
+  "notify.settings": "Cài đặt"
 }

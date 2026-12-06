@@ -15,7 +15,10 @@ function userName() {
 }
 
 const started = startErrorReport(Sentry, {
-  dsn: import.meta.env.MAIN_VITE_SENTRY_DSN,
+  dsn:
+    DRAW_TEST_BUILD && process.env.RUNNERS_TEST_SHOTS?.trim()
+      ? undefined
+      : import.meta.env.MAIN_VITE_SENTRY_DSN,
   release: `draw@${app.getVersion()}`,
   environment: app.isPackaged ? 'production' : 'development',
   hide: [hostname(), userName()]

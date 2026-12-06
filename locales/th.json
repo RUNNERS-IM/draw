@@ -105,9 +105,6 @@
   "settings.hideTrayDetail": "คีย์ลัดยังใช้งานได้ หากต้องการเปิดการตั้งค่าอีกครั้ง ให้เปิด Draw จากโฟลเดอร์แอปพลิเคชัน",
   "settings.ok": "ตกลง",
   "settings.cancel": "ยกเลิก",
-  "settings.saveShots": "บันทึกภาพหน้าจอไปที่",
-  "settings.open": "เปิด",
-  "settings.choose": "เลือก…",
   "settings.resetAll": "คืนค่าการตั้งค่าเริ่มต้น",
   "settings.resetAllButton": "คืนค่าทั้งหมด",
   "figure.sharp": "เหลี่ยม",
@@ -158,11 +155,6 @@
   "zoom.frozenHint": "คลิกขวา: ทำต่อ · Esc: ออก",
   "settings.recordShortcut": "บันทึกปุ่มลัด",
   "settings.recordingShortcut": "กดแป้น…",
-  "notify.openInFinder": "คลิกเพื่อเปิดใน Finder",
-  "notify.openFolder": "คลิกเพื่อเปิดโฟลเดอร์",
   "notify.zoomFailed": "จับภาพหน้าจอที่ซูมไม่สำเร็จ",
-  "notify.exportFailed": "บันทึกภาพไม่สำเร็จ",
-  "notify.settings": "การตั้งค่า",
-  "settings.chooseShotsFolder": "เลือกโฟลเดอร์ภาพหน้าจอ",
-  "settings.chooseButton": "เลือก"
+  "notify.settings": "การตั้งค่า"
 }
