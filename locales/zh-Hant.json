@@ -153,8 +153,13 @@
   "zoom.frozen": "放大 · 繪製中",
   "zoom.hint": "捲動: 放大 · 點按: 固定並繪製 · Esc: 結束",
   "zoom.frozenHint": "右鍵: 繼續 · Esc: 結束",
+  "zoom.liveLevel": "即時放大 {{zoom}}倍",
+  "zoom.liveFrozen": "即時放大 · 繪製中",
+  "zoom.liveStart": "F8：即時檢視",
+  "zoom.liveStop": "F8：停在目前畫面",
   "settings.recordShortcut": "設定快速鍵",
   "settings.recordingShortcut": "請按下按鍵…",
   "notify.zoomFailed": "無法擷取放大畫面",
+  "notify.liveZoomFailed": "無法開始即時放大",
   "notify.settings": "設定"
 }

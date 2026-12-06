@@ -153,8 +153,13 @@
   "zoom.frozen": "Powiększenie: rysowanie",
   "zoom.hint": "Przewiń, by powiększyć · Kliknij, by zablokować i rysować · Esc, by wyjść",
   "zoom.frozenHint": "Prawy przycisk, by wznowić · Esc, by wyjść",
+  "zoom.liveLevel": "Powiększenie na żywo {{zoom}}x",
+  "zoom.liveFrozen": "Powiększenie na żywo: rysowanie",
+  "zoom.liveStart": "F8: Widok na żywo",
+  "zoom.liveStop": "F8: Zatrzymaj ten ekran",
   "settings.recordShortcut": "Nagraj skrót",
   "settings.recordingShortcut": "Naciśnij klawisze…",
   "notify.zoomFailed": "Nie udało się przechwycić powiększenia",
+  "notify.liveZoomFailed": "Nie udało się uruchomić powiększenia na żywo",
   "notify.settings": "Ustawienia"
 }

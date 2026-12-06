@@ -1,15 +1,20 @@
 import type { Callback } from '../types'
+import type { LiveZoom } from './LiveZoomVideo'
 import './ZoomLayer.scss'
 
+import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { zoomLevels } from '../constants'
 import { useTranslation } from 'react-i18next'
+import LiveZoomVideo from './LiveZoomVideo'
 
 const maxZoomIndex = zoomLevels.length - 1
 const minZoomIndex = 0
 
 const ZoomLayer = ({
   imageDataUrl,
+  live,
+  showLiveKey,
   currentFocusPoint,
   resumeFocusPoint,
   currentZoomIndex,
@@ -22,6 +27,8 @@ const ZoomLayer = ({
   onResumeZoomEnd
 }: {
   imageDataUrl: string
+  live: LiveZoom | null
+  showLiveKey: boolean
   currentFocusPoint: { x: number; y: number }
   resumeFocusPoint: { x: number; y: number }
   currentZoomIndex: number
@@ -167,6 +174,15 @@ const ZoomLayer = ({
   }
 
   const zoom = zoomLevels[zoomIndex]
+  const imageClassName = `zoom_layer__image${isExiting ? ' zoom_layer__image--exiting' : ''}${isResuming ? ' zoom_layer__image--resuming' : ''}`
+  const imageStyle = {
+    '--target-zoom': isExiting ? 1 : zoom,
+    '--starting-zoom': animateEntry ? 1 : zoom,
+    '--starting-cursor-x': `${currentFocusPoint.x}px`,
+    '--starting-cursor-y': `${currentFocusPoint.y}px`,
+    '--cursor-x': `${focusPoint.x}px`,
+    '--cursor-y': `${focusPoint.y}px`
+  } as CSSProperties
 
   return (
     <div
@@ -176,25 +192,35 @@ const ZoomLayer = ({
       onWheel={handleWheel}
       onContextMenu={handleContextMenu}
     >
-      <img
-        className={`zoom_layer__image${isExiting ? ' zoom_layer__image--exiting' : ''}${isResuming ? ' zoom_layer__image--resuming' : ''}`}
-        src={imageDataUrl}
-        onTransitionEnd={handleZoomTransitionEnd}
-        onAnimationEnd={handleResumeAnimationEnd}
-        style={{
-          '--target-zoom': isExiting ? 1 : zoom,
-          '--starting-zoom': animateEntry ? 1 : zoom,
-          '--starting-cursor-x': `${currentFocusPoint.x}px`,
-          '--starting-cursor-y': `${currentFocusPoint.y}px`,
-          '--cursor-x': `${focusPoint.x}px`,
-          '--cursor-y': `${focusPoint.y}px`
-        }}
-      />
+      {live ? (
+        <LiveZoomVideo
+          live={live}
+          className={imageClassName}
+          style={imageStyle}
+          onTransitionEnd={handleZoomTransitionEnd}
+          onAnimationEnd={handleResumeAnimationEnd}
+        />
+      ) : (
+        <img
+          className={imageClassName}
+          src={imageDataUrl}
+          onTransitionEnd={handleZoomTransitionEnd}
+          onAnimationEnd={handleResumeAnimationEnd}
+          style={imageStyle}
+        />
+      )}
 
       {!isExiting && (
         <div className="zoom_layer__hint" title={t('zoom.hint')} onClick={handleHintClick}>
           <div className="zoom_layer__hint-main">
-            <div className="zoom_layer__hint-title">{t('zoom.level', { zoom })}</div>
+            <div className="zoom_layer__hint-title">
+              {t(live ? 'zoom.liveLevel' : 'zoom.level', { zoom })}
+            </div>
+            {showLiveKey && (
+              <div className="zoom_layer__hint-sub">
+                {t(live ? 'zoom.liveStop' : 'zoom.liveStart')}
+              </div>
+            )}
           </div>
         </div>
       )}

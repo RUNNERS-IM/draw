@@ -153,8 +153,13 @@
   "zoom.frozen": "Zoom: disegno",
   "zoom.hint": "Scorri per ingrandire · Clic per bloccare e disegnare · Esc per uscire",
   "zoom.frozenHint": "Clic destro per riprendere · Esc per uscire",
+  "zoom.liveLevel": "Zoom dal vivo {{zoom}}x",
+  "zoom.liveFrozen": "Zoom dal vivo: disegno",
+  "zoom.liveStart": "F8: Vista dal vivo",
+  "zoom.liveStop": "F8: Blocca questa schermata",
   "settings.recordShortcut": "Registra scorciatoia",
   "settings.recordingShortcut": "Premi i tasti…",
   "notify.zoomFailed": "Acquisizione dello zoom non riuscita",
+  "notify.liveZoomFailed": "Impossibile avviare lo zoom dal vivo",
   "notify.settings": "Impostazioni"
 }

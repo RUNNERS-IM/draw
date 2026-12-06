@@ -153,8 +153,13 @@
   "zoom.frozen": "ज़ूम: ड्रॉइंग",
   "zoom.hint": "स्क्रॉल: ज़ूम · क्लिक: रोककर ड्रॉ करें · Esc: बाहर निकलें",
   "zoom.frozenHint": "राइट-क्लिक: फिर चलाएँ · Esc: बाहर निकलें",
+  "zoom.liveLevel": "लाइव ज़ूम {{zoom}}x",
+  "zoom.liveFrozen": "लाइव ज़ूम: ड्रॉइंग",
+  "zoom.liveStart": "F8: लाइव व्यू",
+  "zoom.liveStop": "F8: यह स्क्रीन रोकें",
   "settings.recordShortcut": "शॉर्टकट रिकॉर्ड करें",
   "settings.recordingShortcut": "कुंजियाँ दबाएँ…",
   "notify.zoomFailed": "ज़ूम कैप्चर नहीं हो सका",
+  "notify.liveZoomFailed": "लाइव ज़ूम शुरू नहीं हो सका",
   "notify.settings": "सेटिंग्स"
 }

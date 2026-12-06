@@ -27,6 +27,7 @@ import {
   type ToolbarPosition
 } from '../shared/toolbarPosition'
 import { fixedDrawingDisplay, startDrawingDisplay } from '../shared/drawingDisplay'
+import { liveZoomView } from '../shared/liveZoom'
 import { t, setLocale, currentLocale } from '../shared/i18n'
 import { loginItemsAllowed } from './loginItems'
 import { startUpdates, checkNow, registerUpdatePage } from './updates'
@@ -349,6 +350,9 @@ let startAsHidden = false
 let drawingMode = false
 let zoomMode = false
 let zoomModeStarting = false
+// 실시간 확대가 받을 화면. 화면 받기 요청이 오면 한 번 내주고 비운다.
+let liveZoomSource: Electron.DesktopCapturerSource | null = null
+let liveZoomOn = false
 
 let placedToolbarPosition: ToolbarPosition | undefined
 let extendedToolbarPositionStoreTimeout: ReturnType<typeof setTimeout> | null = null
@@ -786,9 +790,23 @@ function createMainWindow() {
       event.preventDefault()
     }
   })
+  // 실시간 확대가 부를 때만 화면을 내준다. 다른 화면 받기 요청은 거절한다.
+  mainWindow.webContents.session.setDisplayMediaRequestHandler((_request, callback) => {
+    const source = liveZoomSource
+    liveZoomSource = null
+
+    if (!source || !zoomMode || !liveZoomOn) {
+      callback({})
+      return
+    }
+
+    callback({ video: source })
+  })
+
   mainWindow.webContents.on('did-start-loading', () => {
     zoomModeStarting = false
     zoomMode = false
+    stopLiveZoom()
 
     updateContextMenu()
   })
@@ -1301,6 +1319,15 @@ ipcMain.handle('capture_zoom_image', () => {
 ipcMain.handle('reject_zoom_start', () => {
   zoomModeStarting = false
 
+  return null
+})
+
+ipcMain.handle('start_live_zoom', () => startLiveZoom())
+
+ipcMain.handle('freeze_live_zoom', () => freezeLiveZoom())
+
+ipcMain.handle('stop_live_zoom', () => {
+  stopLiveZoom()
   return null
 })
 
@@ -1877,6 +1904,7 @@ async function captureZoomImage() {
 
     zoomModeStarting = false
     zoomMode = false
+    stopLiveZoom()
     updateContextMenu()
 
     mainWindow.webContents.send('stop_zoom')
@@ -1892,12 +1920,96 @@ async function captureZoomImage() {
 }
 
 function exitZoomMode() {
+  stopLiveZoom()
+
   if (!zoomMode) {
     return
   }
 
   zoomMode = false
   mainWindow.webContents.send('stop_zoom')
+}
+
+function getZoomDisplay() {
+  return getLockedMonitor() || getActiveMonitor() || getUnderCursorMonitor()
+}
+
+// 실시간 확대 켜기. 맥에서만, 확대 중일 때만 켠다.
+// Draw 창이 받은 화면에 다시 찍혀 겹치지 않게 그동안 창 보호를 켠다.
+async function startLiveZoom() {
+  if (!isMac || !zoomMode || liveZoomOn) {
+    return null
+  }
+
+  try {
+    const display = getZoomDisplay()
+    const sources = await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: { width: 1, height: 1 }
+    })
+    const source =
+      sources.find((item) => String(item.display_id ?? '') === String(display.id)) ||
+      (sources.length === 1 ? sources[0] : null)
+
+    if (!source) {
+      throw new Error('No screen source for live zoom.')
+    }
+    if (!zoomMode) {
+      return null
+    }
+
+    liveZoomSource = source
+    liveZoomOn = true
+    mainWindow.setContentProtection(true)
+
+    return liveZoomView(display, mainWindow.getBounds())
+  } catch (error) {
+    stopLiveZoom()
+    notifyLiveZoomFailed(error)
+    return null
+  }
+}
+
+// 실시간 확대 끄기: 지금 화면을 새로 한 장 찍어 정지 확대로 돌아간다.
+// 창 보호가 켜진 채 찍어야 확대 화면이 사진에 들어가지 않는다.
+async function freezeLiveZoom() {
+  if (!liveZoomOn) {
+    return null
+  }
+
+  try {
+    const image = await captureMainWindowImage()
+
+    return liveZoomOn && zoomMode ? image.toDataURL() : null
+  } catch {
+    return null
+  } finally {
+    stopLiveZoom()
+  }
+}
+
+function stopLiveZoom() {
+  liveZoomSource = null
+
+  if (!liveZoomOn) {
+    return
+  }
+
+  liveZoomOn = false
+
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setContentProtection(false)
+  }
+}
+
+function notifyLiveZoomFailed(error: unknown) {
+  sendNotification({
+    title: t('notify.liveZoomFailed'),
+    body: error instanceof Error ? error.message : String(error),
+    button_label: null,
+    button_action: null,
+    button_data: null
+  })
 }
 
 function quitApp() {
@@ -1957,7 +2069,7 @@ async function captureDisplayImage(display: Electron.Display) {
 }
 
 async function captureMainWindowImage() {
-  const currentDisplay = getLockedMonitor() || getActiveMonitor() || getUnderCursorMonitor()
+  const currentDisplay = getZoomDisplay()
   const image = await captureDisplayImage(currentDisplay)
 
   const imageSize = image.getSize()

@@ -153,8 +153,13 @@
   "zoom.frozen": "Zoom: tekenen",
   "zoom.hint": "Scroll om te zoomen · Klik om vast te zetten en te tekenen · Esc om te stoppen",
   "zoom.frozenHint": "Rechtsklik om verder te gaan · Esc om te stoppen",
+  "zoom.liveLevel": "Livezoom {{zoom}}x",
+  "zoom.liveFrozen": "Livezoom: tekenen",
+  "zoom.liveStart": "F8: Liveweergave",
+  "zoom.liveStop": "F8: Dit scherm bevriezen",
   "settings.recordShortcut": "Sneltoets opnemen",
   "settings.recordingShortcut": "Druk op de toetsen…",
   "notify.zoomFailed": "Zoomopname mislukt",
+  "notify.liveZoomFailed": "Livezoom kon niet starten",
   "notify.settings": "Instellingen"
 }

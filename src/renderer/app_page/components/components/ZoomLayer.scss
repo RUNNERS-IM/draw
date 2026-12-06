@@ -127,3 +127,23 @@
     }
   }
 }
+
+// -------------------- Live zoom --------------------
+
+.live_zoom {
+  overflow: hidden;
+
+  .live_zoom__video {
+    position: absolute;
+    object-fit: fill;
+    pointer-events: none;
+  }
+}
+
+.zoom_layer__hint-sub,
+.zoom_background__hint-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gray-600);
+}

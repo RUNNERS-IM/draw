@@ -153,8 +153,13 @@
   "zoom.frozen": "Zoom: desenhando",
   "zoom.hint": "Role para ampliar · Clique para fixar e desenhar · Esc para sair",
   "zoom.frozenHint": "Clique direito para continuar · Esc para sair",
+  "zoom.liveLevel": "Zoom ao vivo {{zoom}}x",
+  "zoom.liveFrozen": "Zoom ao vivo: desenhando",
+  "zoom.liveStart": "F8: Visualização ao vivo",
+  "zoom.liveStop": "F8: Congelar esta tela",
   "settings.recordShortcut": "Gravar atalho",
   "settings.recordingShortcut": "Pressione as teclas…",
   "notify.zoomFailed": "Falha ao capturar o zoom",
+  "notify.liveZoomFailed": "Não foi possível iniciar o zoom ao vivo",
   "notify.settings": "Configurações"
 }

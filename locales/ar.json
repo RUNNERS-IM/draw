@@ -153,8 +153,13 @@
   "zoom.frozen": "التكبير: رسم",
   "zoom.hint": "مرّر للتكبير · انقر للتثبيت والرسم · Esc للخروج",
   "zoom.frozenHint": "انقر بالزر الأيمن للمتابعة · Esc للخروج",
+  "zoom.liveLevel": "تكبير مباشر {{zoom}}x",
+  "zoom.liveFrozen": "تكبير مباشر: رسم",
+  "zoom.liveStart": "F8: عرض مباشر",
+  "zoom.liveStop": "F8: تجميد هذه الشاشة",
   "settings.recordShortcut": "سجّل اختصارًا",
   "settings.recordingShortcut": "اضغط على المفاتيح…",
   "notify.zoomFailed": "تعذّر التقاط الشاشة المكبّرة",
+  "notify.liveZoomFailed": "تعذّر بدء التكبير المباشر",
   "notify.settings": "الإعدادات"
 }

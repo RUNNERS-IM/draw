@@ -153,8 +153,13 @@
   "zoom.frozen": "ซูม: กำลังวาด",
   "zoom.hint": "เลื่อน: ซูม · คลิก: ล็อกแล้ววาด · Esc: ออก",
   "zoom.frozenHint": "คลิกขวา: ทำต่อ · Esc: ออก",
+  "zoom.liveLevel": "ซูมสด {{zoom}}x",
+  "zoom.liveFrozen": "ซูมสด: กำลังวาด",
+  "zoom.liveStart": "F8: ดูแบบสด",
+  "zoom.liveStop": "F8: หยุดภาพหน้าจอนี้",
   "settings.recordShortcut": "บันทึกปุ่มลัด",
   "settings.recordingShortcut": "กดแป้น…",
   "notify.zoomFailed": "จับภาพหน้าจอที่ซูมไม่สำเร็จ",
+  "notify.liveZoomFailed": "ไม่สามารถเริ่มซูมสดได้",
   "notify.settings": "การตั้งค่า"
 }

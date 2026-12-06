@@ -153,8 +153,13 @@
   "zoom.frozen": "Zoom: menggambar",
   "zoom.hint": "Gulir untuk zoom · Klik untuk kunci dan gambar · Esc untuk keluar",
   "zoom.frozenHint": "Klik kanan untuk lanjut · Esc untuk keluar",
+  "zoom.liveLevel": "Zoom langsung {{zoom}}x",
+  "zoom.liveFrozen": "Zoom langsung: menggambar",
+  "zoom.liveStart": "F8: Tampilan langsung",
+  "zoom.liveStop": "F8: Bekukan layar ini",
   "settings.recordShortcut": "Rekam pintasan",
   "settings.recordingShortcut": "Tekan tombol…",
   "notify.zoomFailed": "Gagal menangkap layar zoom",
+  "notify.liveZoomFailed": "Zoom langsung tidak dapat dimulai",
   "notify.settings": "Pengaturan"
 }

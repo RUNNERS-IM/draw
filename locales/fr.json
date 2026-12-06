@@ -153,8 +153,13 @@
   "zoom.frozen": "Zoom : dessin",
   "zoom.hint": "Défiler pour zoomer · Cliquer pour figer et dessiner · Échap pour quitter",
   "zoom.frozenHint": "Clic droit pour reprendre · Échap pour quitter",
+  "zoom.liveLevel": "Zoom en direct {{zoom}}x",
+  "zoom.liveFrozen": "Zoom en direct : dessin",
+  "zoom.liveStart": "F8 : Vue en direct",
+  "zoom.liveStop": "F8 : Figer cet écran",
   "settings.recordShortcut": "Enregistrer un raccourci",
   "settings.recordingShortcut": "Appuyez sur les touches…",
   "notify.zoomFailed": "Échec de la capture du zoom",
+  "notify.liveZoomFailed": "Impossible de lancer le zoom en direct",
   "notify.settings": "Réglages"
 }

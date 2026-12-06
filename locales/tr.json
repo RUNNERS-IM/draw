@@ -153,8 +153,13 @@
   "zoom.frozen": "Yakınlaştırma: çizim",
   "zoom.hint": "Kaydır: yakınlaştır · Tıkla: sabitle ve çiz · Esc: çık",
   "zoom.frozenHint": "Sağ tıkla: devam et · Esc: çık",
+  "zoom.liveLevel": "Canlı yakınlaştırma {{zoom}}x",
+  "zoom.liveFrozen": "Canlı yakınlaştırma: çizim",
+  "zoom.liveStart": "F8: Canlı görünüm",
+  "zoom.liveStop": "F8: Bu ekranı dondur",
   "settings.recordShortcut": "Kısayol kaydet",
   "settings.recordingShortcut": "Tuşlara basın…",
   "notify.zoomFailed": "Yakınlaştırma görüntüsü alınamadı",
+  "notify.liveZoomFailed": "Canlı yakınlaştırma başlatılamadı",
   "notify.settings": "Ayarlar"
 }

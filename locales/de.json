@@ -153,8 +153,13 @@
   "zoom.frozen": "Zoom: Zeichnen",
   "zoom.hint": "Scrollen zum Zoomen · Klicken zum Fixieren und Zeichnen · Esc zum Beenden",
   "zoom.frozenHint": "Rechtsklick zum Fortsetzen · Esc zum Beenden",
+  "zoom.liveLevel": "Live-Zoom {{zoom}}x",
+  "zoom.liveFrozen": "Live-Zoom: Zeichnen",
+  "zoom.liveStart": "F8: Live-Ansicht",
+  "zoom.liveStop": "F8: Bildschirm einfrieren",
   "settings.recordShortcut": "Kurzbefehl aufnehmen",
   "settings.recordingShortcut": "Tasten drücken…",
   "notify.zoomFailed": "Zoom-Aufnahme fehlgeschlagen",
+  "notify.liveZoomFailed": "Live-Zoom konnte nicht starten",
   "notify.settings": "Einstellungen"
 }

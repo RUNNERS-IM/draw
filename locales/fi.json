@@ -153,8 +153,13 @@
   "zoom.frozen": "Zoomaus: piirto",
   "zoom.hint": "Vieritä zoomataksesi · Napsauta lukitaksesi ja piirtääksesi · Esc lopettaa",
   "zoom.frozenHint": "Oikea napsautus jatkaa · Esc lopettaa",
+  "zoom.liveLevel": "Livezoom {{zoom}}x",
+  "zoom.liveFrozen": "Livezoom: piirtäminen",
+  "zoom.liveStart": "F8: Livenäkymä",
+  "zoom.liveStop": "F8: Pysäytä tämä näkymä",
   "settings.recordShortcut": "Tallenna pikanäppäin",
   "settings.recordingShortcut": "Paina näppäimiä…",
   "notify.zoomFailed": "Zoomauskuvan ottaminen epäonnistui",
+  "notify.liveZoomFailed": "Livezoomia ei voitu käynnistää",
   "notify.settings": "Asetukset"
 }

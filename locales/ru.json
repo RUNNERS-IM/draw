@@ -153,8 +153,13 @@
   "zoom.frozen": "Увеличение: рисование",
   "zoom.hint": "Прокрутка: увеличить · Щелчок: закрепить и рисовать · Esc: выйти",
   "zoom.frozenHint": "Правый щелчок: продолжить · Esc: выйти",
+  "zoom.liveLevel": "Живое увеличение {{zoom}}x",
+  "zoom.liveFrozen": "Живое увеличение: рисование",
+  "zoom.liveStart": "F8: Живой просмотр",
+  "zoom.liveStop": "F8: Заморозить этот экран",
   "settings.recordShortcut": "Записать сочетание",
   "settings.recordingShortcut": "Нажмите клавиши…",
   "notify.zoomFailed": "Не удалось снять увеличенный экран",
+  "notify.liveZoomFailed": "Не удалось включить живое увеличение",
   "notify.settings": "Настройки"
 }

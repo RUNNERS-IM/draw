@@ -153,8 +153,13 @@
   "zoom.frozen": "Phóng to: đang vẽ",
   "zoom.hint": "Cuộn: phóng to · Nhấp: cố định và vẽ · Esc: thoát",
   "zoom.frozenHint": "Nhấp phải: tiếp tục · Esc: thoát",
+  "zoom.liveLevel": "Phóng to trực tiếp {{zoom}}x",
+  "zoom.liveFrozen": "Phóng to trực tiếp: đang vẽ",
+  "zoom.liveStart": "F8: Xem trực tiếp",
+  "zoom.liveStop": "F8: Dừng ở màn hình này",
   "settings.recordShortcut": "Ghi phím tắt",
   "settings.recordingShortcut": "Nhấn phím…",
   "notify.zoomFailed": "Không chụp được màn hình phóng to",
+  "notify.liveZoomFailed": "Không thể bắt đầu phóng to trực tiếp",
   "notify.settings": "Cài đặt"
 }

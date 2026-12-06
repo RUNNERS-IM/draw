@@ -153,8 +153,13 @@
   "zoom.frozen": "拡大 · 描画中",
   "zoom.hint": "スクロール: 拡大 · クリック: 固定して描く · Esc: 終了",
   "zoom.frozenHint": "右クリック: 再開 · Esc: 終了",
+  "zoom.liveLevel": "ライブ拡大 {{zoom}}倍",
+  "zoom.liveFrozen": "ライブ拡大 · 描画中",
+  "zoom.liveStart": "F8: ライブ表示",
+  "zoom.liveStop": "F8: この画面で止める",
   "settings.recordShortcut": "ショートカットを設定",
   "settings.recordingShortcut": "キーを押してください…",
   "notify.zoomFailed": "拡大画面を取得できませんでした",
+  "notify.liveZoomFailed": "ライブ拡大を開始できませんでした",
   "notify.settings": "設定"
 }

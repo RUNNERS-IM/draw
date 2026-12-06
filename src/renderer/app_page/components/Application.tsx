@@ -1,4 +1,7 @@
 import { isSingleEscape } from './utils/escapeKey'
+import { isLiveZoomToggle, liveZoomFrameRate } from '../../../shared/liveZoom'
+import type { LiveZoomView } from '../../../shared/liveZoom'
+import type { LiveZoom } from './components/LiveZoomVideo'
 import type { ComponentType } from 'react'
 import type { Figure, Point } from './types'
 import '../../../runners-account/runners-window.css'
@@ -329,6 +332,23 @@ const Application = (settings: any) => {
   const lastPasteAtRef = useRef(0)
   const lastZoomShortcutAtRef = useRef(0)
 
+  // 실시간 확대: 켜고 끌 때마다 번호를 올려, 늦게 온 이전 영상 · 답이 지금 상태를 바꾸지 않게 한다.
+  const [liveZoom, setLiveZoom] = useState<LiveZoom | null>(null)
+  const liveZoomRef = useRef<LiveZoom | null>(null)
+  const liveZoomTokenRef = useRef(0)
+  const liveZoomPendingRef = useRef(false)
+
+  const dropLiveZoom = useCallback(() => {
+    liveZoomTokenRef.current += 1
+    liveZoomPendingRef.current = false
+
+    liveZoomRef.current?.stream.getTracks().forEach((track) => track.stop())
+    liveZoomRef.current = null
+    setLiveZoom(null)
+  }, [])
+
+  useEffect(() => dropLiveZoom, [dropLiveZoom])
+
   useEffect(() => {
     if (zoomInfo.status !== 'capturing') {
       return
@@ -396,6 +416,12 @@ const Application = (settings: any) => {
       if (eventMatches(event, key_binding_start_zoom)) {
         event.preventDefault()
         handleToggleZoom()
+        return
+      }
+
+      if (isLiveZoomToggle(event, zoomInfo.status, window.electronAPI.isMac)) {
+        event.preventDefault()
+        handleToggleLiveZoom()
         return
       }
 
@@ -1810,6 +1836,8 @@ const Application = (settings: any) => {
   }
 
   const handleExitZoom = () => {
+    dropLiveZoom()
+
     handleReset()
     setZoomInfo({ status: 'inactive' })
 
@@ -1883,6 +1911,104 @@ const Application = (settings: any) => {
 
       return currentZoomInfo
     })
+  }
+
+  const startLiveZoom = async () => {
+    const token = ++liveZoomTokenRef.current
+    liveZoomPendingRef.current = true
+
+    const view: LiveZoomView | null = await window.electronAPI.invokeStartLiveZoom()
+
+    if (token !== liveZoomTokenRef.current) {
+      if (view) {
+        window.electronAPI.invokeStopLiveZoom()
+      }
+      return
+    }
+    if (!view) {
+      liveZoomPendingRef.current = false
+      return
+    }
+
+    let stream: MediaStream
+
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        audio: false,
+        video: {
+          width: { ideal: view.width },
+          height: { ideal: view.height },
+          frameRate: { ideal: liveZoomFrameRate, max: liveZoomFrameRate }
+        }
+      })
+    } catch (error) {
+      console.log('Live zoom: could not receive the screen', error)
+
+      if (token === liveZoomTokenRef.current) {
+        liveZoomPendingRef.current = false
+        window.electronAPI.invokeStopLiveZoom()
+      }
+      return
+    }
+
+    if (token !== liveZoomTokenRef.current) {
+      stream.getTracks().forEach((track) => track.stop())
+      return
+    }
+
+    // 화면 기록 권한을 거두거나 화면을 빼서 영상이 끊기면 마지막 사진(정지 확대)으로 돌아간다.
+    stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+      if (liveZoomRef.current?.stream !== stream) {
+        return
+      }
+
+      dropLiveZoom()
+      window.electronAPI.invokeStopLiveZoom()
+    })
+
+    const nextLiveZoom = { stream, view }
+
+    liveZoomPendingRef.current = false
+    liveZoomRef.current = nextLiveZoom
+    setLiveZoom(nextLiveZoom)
+  }
+
+  const freezeLiveZoom = async () => {
+    const token = ++liveZoomTokenRef.current
+    const imageDataUrl: string | null = await window.electronAPI.invokeFreezeLiveZoom()
+
+    if (token !== liveZoomTokenRef.current) {
+      return
+    }
+
+    dropLiveZoom()
+
+    if (!imageDataUrl) {
+      return
+    }
+
+    setZoomInfo((currentZoomInfo: any) =>
+      currentZoomInfo.status === 'zooming' ||
+      currentZoomInfo.status === 'resuming' ||
+      currentZoomInfo.status === 'drawing'
+        ? { ...currentZoomInfo, imageDataUrl }
+        : currentZoomInfo
+    )
+  }
+
+  const handleToggleLiveZoom = () => {
+    if (liveZoomRef.current) {
+      freezeLiveZoom()
+      return
+    }
+
+    if (liveZoomPendingRef.current) {
+      dropLiveZoom()
+      window.electronAPI.invokeStopLiveZoom()
+      return
+    }
+
+    startLiveZoom()
   }
 
   const handleToggleZoom = () => {
@@ -2050,6 +2176,8 @@ const Application = (settings: any) => {
 
   const handleStopZoom = () => {
     console.log('Main -> Renderer: Stop Zoom')
+
+    dropLiveZoom()
 
     handleReset()
     setZoomInfo({ status: 'inactive' })
@@ -2326,6 +2454,8 @@ const Application = (settings: any) => {
       <div id="root_wrapper">
         <ZoomLayer
           imageDataUrl={zoomInfo.imageDataUrl}
+          live={liveZoom}
+          showLiveKey={window.electronAPI.isMac}
           currentFocusPoint={zoomInfo.focusPoint}
           resumeFocusPoint={zoomInfo.resumeFocusPoint}
           currentZoomIndex={zoomInfo.zoomIndex}
@@ -2351,6 +2481,8 @@ const Application = (settings: any) => {
       >
         <ZoomBackground
           imageDataUrl={zoomInfo.imageDataUrl}
+          live={liveZoom}
+          showLiveKey={window.electronAPI.isMac}
           currentFocusPoint={zoomInfo.focusPoint}
           currentZoomIndex={zoomInfo.zoomIndex}
           onStartExitZoom={handleStartExitZoom}
