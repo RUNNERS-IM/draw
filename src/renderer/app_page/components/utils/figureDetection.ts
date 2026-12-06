@@ -461,6 +461,8 @@ export const isOnFigure = (x: number, y: number, figure: Figure) => {
       return isOnOval(x, y, figure)
     case 'line':
       return isOnLine(x, y, figure)
+    case 'number':
+      return isOverOval(x, y, figure)
     case 'text':
       return isOverText(x, y, figure)
     default:
@@ -521,6 +523,7 @@ export const isOverFigure = (x: number, y: number, figure: Figure) => {
       return isOverRectangle(x, y, figure)
     case 'diamond':
       return isOverDiamond(x, y, figure)
+    case 'number':
     case 'oval':
       return isOverOval(x, y, figure)
     case 'text':
@@ -704,6 +707,9 @@ export const areFiguresIntersecting = (eraserFigure: Figure, figure: Figure) => 
       return isSegmentTouchRectangle(eraserFigure.points, figure)
     case 'diamond':
       return isSegmentTouchDiamond(eraserFigure.points, figure)
+    case 'number':
+      return eraserFigure.points.some(([x, y]) => isOverOval(x, y, figure))
+        || (eraserFigure.points.length >= 2 && isSegmentTouchOval(eraserFigure.points, figure))
     case 'oval':
       return isSegmentTouchOval(eraserFigure.points, figure)
     case 'line':

@@ -260,7 +260,7 @@ const FigureToolbar = ({
         <button
           tabIndex={-1}
           className={`toolbar__width-picker ${widthList[figureWidthIndex].name}`}
-          title={figureType === 'text' ? t('figure.textSize') : t('figure.lineWidth')}
+          title={figureType === 'text' || figureType === 'number' ? t('figure.textSize') : t('figure.lineWidth')}
           onClick={() => toggleMenu('width')}
         >
           <div />

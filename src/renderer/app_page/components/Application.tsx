@@ -58,8 +58,11 @@ import {
   X,
   MousePointer2,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Hash
 } from 'lucide-react'
+
+import { badgePoints, nextBadgeNumber, resizeBadge } from './utils/numberBadge'
 
 import {
   fadeOutDestroyAfterMs,
@@ -93,6 +96,7 @@ const Icons = {
   Oval: lucide(Circle),
   Line: lucide(Minus),
   Text: lucide(Type),
+  Number: lucide(Hash),
   Highlighter: lucide(Highlighter),
   Laser: lucide(Zap),
   Eraser: lucide(Eraser),
@@ -466,6 +470,7 @@ const Application = (settings: any) => {
 
               const newFigure = {
                 ...clipboardFigure,
+                ...(clipboardFigure.type === 'number' ? { text: String(nextBadgeNumber(allFigures)) } : {}),
                 id: Date.now(),
                 points: moveToCoordinates(clipboardFigure, x, y)
               }
@@ -1075,6 +1080,8 @@ const Application = (settings: any) => {
           return figure
         }
 
+        if (figure.type === 'number') return resizeBadge(figure, newWidthIndex)
+
         if (figure.type === 'text') {
           const [width, height] = calculateCanvasTextWidth(figure.text, newWidthIndex)
 
@@ -1360,6 +1367,23 @@ const Application = (settings: any) => {
     // Diactivate text editor
     if (textEditorContainer) {
       setTextEditorContainer({ ...textEditorContainer, isActive: false })
+    }
+
+    if (activeTool === 'number') {
+      const figure = {
+        id: Date.now(),
+        type: 'number',
+        text: String(nextBadgeNumber(allFigures)),
+        colorIndex: activeColorIndex,
+        widthIndex: activeWidthIndex,
+        points: badgePoints(x, y, activeWidthIndex),
+        rainbowColorDeg
+      } as Figure
+      setActiveFigureInfo(null)
+      setAllFigures((previous) => [...previous, figure])
+      setUndoStackFigures((previous) => [...previous, { type: 'add', figures: [figure] }])
+      setRedoStackFigures([])
+      return
     }
 
     // With Active Figure

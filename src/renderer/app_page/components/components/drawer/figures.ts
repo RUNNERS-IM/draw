@@ -948,3 +948,29 @@ const drawSelectionBoxWithDots = (
   drawDot(ctx, pointCwithMargin as Point, hoveredDot === 'pointC')
   drawDot(ctx, pointDwithMargin as Point, hoveredDot === 'pointD')
 }
+
+export function drawNumberBadge(
+  ctx: CanvasRenderingContext2D, figure: Figure, palette: ColorOption, selected: boolean
+) {
+  const [start, end] = figure.points
+  const x = (start[0] + end[0]) / 2
+  const y = (start[1] + end[1]) / 2
+  const radius = Math.abs(end[0] - start[0]) / 2
+  ctx.save()
+  ctx.fillStyle = palette.isRainbow ? `hsl(${figure.rainbowColorDeg} 90% 50%)` : palette.color
+  ctx.beginPath()
+  ctx.arc(x, y, radius, 0, 2 * Math.PI)
+  ctx.fill()
+  if (selected) {
+    ctx.strokeStyle = palette.isLightColor ? '#000' : '#fff'
+    ctx.lineWidth = 1
+    ctx.setLineDash([2, 2])
+    ctx.stroke()
+  }
+  ctx.fillStyle = palette.isLightColor ? '#000' : '#fff'
+  ctx.font = `bold ${radius}px system-ui`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(figure.text, x, y, radius * 1.65)
+  ctx.restore()
+}

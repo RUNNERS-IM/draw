@@ -44,6 +44,7 @@ export const enabledToolList = [
   'rectangle',
   'oval',
   'text',
+  'number',
   'eraser'
 ]
 
