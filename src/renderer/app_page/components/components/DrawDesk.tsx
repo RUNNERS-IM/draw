@@ -23,7 +23,8 @@ import {
   drawOvalActive,
   drawLaser,
   drawEraserTail,
-  drawText
+  drawText,
+  drawNumberBadge
 } from './drawer/figures'
 
 function getCanvasViewport() {
@@ -216,6 +217,15 @@ const DrawDesk = ({
         if (activeFigureInfo && figure.id === activeFigureInfo.id) {
           drawOvalActive(ctx, figure, activeFigureInfo.hoveredDotName)
         }
+      }
+
+      if (figure.type === 'number') {
+        drawNumberBadge(
+          ctx,
+          figure,
+          colorList[figure.colorIndex],
+          activeFigureInfo?.id === figure.id
+        )
       }
 
       if (figure.type === 'text') {

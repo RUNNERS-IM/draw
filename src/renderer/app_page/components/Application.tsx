@@ -1,3 +1,5 @@
+import { PresentationLayer } from '../../presentation_page/PresentationEffect'
+import { getCursorColor } from './components/drawer/figures'
 import { isSingleEscape } from './utils/escapeKey'
 import type { ComponentType } from 'react'
 import type { Figure, Point } from './types'
@@ -59,8 +61,11 @@ import {
   X,
   MousePointer2,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Hash
 } from 'lucide-react'
+
+import { badgePoints, nextBadgeNumber, resizeBadge } from './utils/numberBadge'
 
 import {
   fadeOutDestroyAfterMs,
@@ -93,6 +98,7 @@ const Icons = {
   Oval: lucide(Circle),
   Line: lucide(Minus),
   Text: lucide(Type),
+  Number: lucide(Hash),
   Highlighter: lucide(Highlighter),
   Laser: lucide(Zap),
   Eraser: lucide(Eraser),
@@ -228,6 +234,9 @@ const Application = (settings: any) => {
         setUndoStackFigures
       } = testActionRef.current
 
+      if (action.type === 'mark') {
+        testActionRef.current.handleMouseDown({ x: action.x, y: action.y })
+      }
       if (action.type === 'tool') {
         handleChangeTool(action.tool)
       }
@@ -461,6 +470,9 @@ const Application = (settings: any) => {
 
               const newFigure = {
                 ...clipboardFigure,
+                ...(clipboardFigure.type === 'number'
+                  ? { text: String(nextBadgeNumber(allFigures)) }
+                  : {}),
                 id: Date.now(),
                 points: moveToCoordinates(clipboardFigure, x, y)
               }
@@ -1065,6 +1077,10 @@ const Application = (settings: any) => {
           return figure
         }
 
+        if (figure.type === 'number') {
+          return resizeBadge(figure, newWidthIndex)
+        }
+
         if (figure.type === 'text') {
           const [width, height] = calculateCanvasTextWidth(figure.text, newWidthIndex)
 
@@ -1350,6 +1366,26 @@ const Application = (settings: any) => {
     // Diactivate text editor
     if (textEditorContainer) {
       setTextEditorContainer({ ...textEditorContainer, isActive: false })
+    }
+
+    if (activeTool === 'number') {
+      const figure = {
+        id: Date.now(),
+        type: 'number',
+        text: String(nextBadgeNumber(allFigures)),
+        colorIndex: activeColorIndex,
+        widthIndex: activeWidthIndex,
+        points: badgePoints(x, y, activeWidthIndex),
+        rainbowColorDeg
+      } as Figure
+      setActiveFigureInfo(null)
+      setAllFigures((previous) => [...previous, figure])
+      setUndoStackFigures((previous: { type: 'add' | 'remove'; figures: Figure[] }[]) => [
+        ...previous,
+        { type: 'add', figures: [figure] }
+      ])
+      setRedoStackFigures([])
+      return
     }
 
     // With Active Figure
@@ -2182,6 +2218,9 @@ const Application = (settings: any) => {
     ['permanent', 'fade', 'dot'].includes(cuteCursorMode) &&
     !(cuteCursorMode === 'dot' && canvasCursorType !== 'default')
 
+  const presentationColor = getCursorColor(colorList, activeColorIndex, rainbowColorDeg)
+  useEffect(() => window.electronAPI.setPresentationColor(presentationColor), [presentationColor])
+
   const activeFigure = activeFigureInfo && findActiveFigure()
   const showSubToolbar = activeFigure && !isActiveFigureMoving()
 
@@ -2214,6 +2253,7 @@ const Application = (settings: any) => {
         />
       )}
 
+      <PresentationLayer clicks={!pointerMode} behindDrawings />
       {rippleEffects && <RippleEffect rippleEffects={rippleEffects} />}
 
       {textEditorContainer && (
@@ -2300,6 +2340,7 @@ const Application = (settings: any) => {
   )
 
   testActionRef.current = {
+    handleMouseDown,
     setActiveFigureInfo,
     handleChangeTool,
     handleUndo,
@@ -2311,6 +2352,9 @@ const Application = (settings: any) => {
   }
   if (DRAW_TEST_BUILD && typeof window !== 'undefined') {
     window.__drawFigureCount = allFigures.length
+    window.__drawNumberBadges = allFigures
+      .filter((figure) => figure.type === 'number' && !figure.erased)
+      .map(({ id, text }) => ({ id, text }))
   }
 
   if (zoomInfo.status === 'capturing') {
@@ -2337,6 +2381,7 @@ const Application = (settings: any) => {
           onStartExitZoom={handleStartExitZoom}
           onExitZoom={handleExitZoom}
         />
+        <PresentationLayer clicks />
       </div>
     )
   }
@@ -2346,6 +2391,7 @@ const Application = (settings: any) => {
       <div
         id="root_wrapper"
         className={manipulation}
+
         onPointerMove={handleMousePosition}
         onContextMenu={handleResumeZoom}
       >
@@ -2365,6 +2411,7 @@ const Application = (settings: any) => {
     <div
       id="root_wrapper"
       className={manipulation}
+
       onPointerMove={handleMousePosition}
       onContextMenu={handleContextMenu}
     >

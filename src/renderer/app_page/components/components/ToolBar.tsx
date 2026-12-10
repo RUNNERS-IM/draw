@@ -81,6 +81,7 @@ const ToolBar = ({
     oval: { title: t('tool.oval'), alias: 'O', mainPanel: '5', subPanel: '5' },
     line: { title: t('tool.line'), mainPanel: '4', subPanel: '6' },
     text: { title: t('tool.text'), alias: 'T', mainPanel: '6' },
+    number: { title: t('tool.number') },
     laser: { title: t('tool.laser'), alias: 'L', mainPanel: '7' },
     eraser: { title: t('tool.eraser'), alias: 'E', mainPanel: '7' },
     color: { title: t('tool.color'), mainPanel: '8', disabledFor: ['laser', 'eraser'] },
@@ -99,6 +100,7 @@ const ToolBar = ({
     ['rectangle', <Icons.Rectangle key="rectangle" />],
     ['oval', <Icons.Oval key="oval" />],
     ['text', <Icons.Text key="text" />],
+    ['number', <Icons.Number key="number" />],
     ['eraser', <Icons.Eraser key="eraser" />]
   ]
 
@@ -113,6 +115,7 @@ const ToolBar = ({
     oval: <Icons.Oval />,
     line: <Icons.Line />,
     text: <Icons.Text />,
+    number: <Icons.Number />,
     highlighter: <Icons.Highlighter />,
     laser: <Icons.Laser />,
     eraser: <Icons.Eraser />

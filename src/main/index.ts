@@ -1,5 +1,6 @@
 // 오류 자동 수집은 다른 코드보다 먼저 켠다.
 import { flushErrorReport } from './errorReport'
+import { createPresentation } from './presentation'
 import { pageUrl, preloadPath } from './pages'
 import {
   app,
@@ -43,7 +44,7 @@ const shotData = testShots ? fs.mkdtempSync(path.join(tmpdir(), 'draw-test-shots
 if (shotData) {
   app.setPath('userData', shotData)
   app.on('quit', () => {
-    fs.rmSync(shotData, { recursive: true, force: true })
+    fs.rmSync(shotData, { recursive: true, force: true, maxRetries: 3 })
   })
 }
 
@@ -209,6 +210,8 @@ const schema = {
     type: 'boolean',
     default: true
   },
+  cursor_highlight: { type: 'boolean', default: false },
+  key_binding_spotlight: { type: 'string', default: KEY_NULL },
   cute_cursor_mode: {
     type: 'string',
     enum: ['permanent', 'fade', 'dot', 'hidden'],
@@ -347,6 +350,7 @@ let panelClosedAt = 0
 let isQuitting = false
 let startAsHidden = false
 let drawingMode = false
+const presentation = createPresentation(() => mainWindow || null)
 let zoomMode = false
 let zoomModeStarting = false
 
@@ -786,8 +790,10 @@ function createMainWindow() {
       event.preventDefault()
     }
   })
+  mainWindow.webContents.on('did-finish-load', () => presentation.rendererLoaded())
   mainWindow.webContents.on('did-start-loading', () => {
     zoomModeStarting = false
+    presentation.setCapturing(false)
     zoomMode = false
 
     updateContextMenu()
@@ -1018,6 +1024,7 @@ app.whenReady().then(() => {
   }
 
   createMainWindow()
+  presentation.setHighlight(store.get('cursor_highlight') === true)
   createExtendedToolbarWindow()
   createPanelWindow()
 
@@ -1090,6 +1097,7 @@ app.on('will-quit', () => {
   rawLog('Will quit app... (Unregister all shortcuts)')
 
   unRegisterGlobalShortcuts()
+  presentation.stop()
 })
 
 app.on('window-all-closed', () => {
@@ -1300,6 +1308,7 @@ ipcMain.handle('capture_zoom_image', () => {
 
 ipcMain.handle('reject_zoom_start', () => {
   zoomModeStarting = false
+  presentation.setCapturing(false)
 
   return null
 })
@@ -1388,7 +1397,28 @@ ipcMain.handle('get_configuration', () => {
     ),
 
     key_binding_clear_desk: normalizeAcceleratorForUI(store.get('key_binding_clear_desk')),
-    key_binding_clear_desk_default: normalizeAcceleratorForUI(schema.key_binding_clear_desk.default)
+    key_binding_clear_desk_default: normalizeAcceleratorForUI(
+      schema.key_binding_clear_desk.default
+    ),
+    cursor_highlight: store.get('cursor_highlight'),
+    key_binding_spotlight: normalizeAcceleratorForUI(store.get('key_binding_spotlight'))
+  }
+})
+
+ipcMain.handle('set_cursor_highlight', (_event, value: unknown) => {
+  if (typeof value === 'boolean') {
+    store.set('cursor_highlight', value)
+    presentation.setHighlight(value)
+  }
+})
+
+ipcMain.on('presentation_color', (event, color: unknown) => {
+  if (
+    event.sender === mainWindow?.webContents &&
+    typeof color === 'string' &&
+    color.length <= 160
+  ) {
+    presentation.setColor(color)
   }
 })
 
@@ -1402,7 +1432,8 @@ ipcMain.handle('can_register_shortcut', async (_event, value) => {
     store.get('key_binding_show_hide_toolbar'),
     store.get('key_binding_show_hide_whiteboard'),
     store.get('key_binding_clear_desk'),
-    KEY_START_ZOOM
+    KEY_START_ZOOM,
+    store.get('key_binding_spotlight')
   ].filter((s) => s && s !== KEY_NULL)
 
   if (shortcutsInUse.includes(accelerator)) {
@@ -1440,7 +1471,9 @@ ipcMain.handle('set_shortcut', (_event, key, value) => {
   registerGlobalShortcuts()
   updateContextMenu()
 
-  mainWindow.reload()
+  if (key !== 'key_binding_spotlight') {
+    mainWindow.reload()
+  }
 
   return null
 })
@@ -1629,6 +1662,7 @@ function registerGlobalShortcuts() {
 
   const keyApp = store.get('key_binding_show_hide_app')
   safeRegisterGlobalShortcut(keyApp, toggleDrawOrPointerMode)
+  safeRegisterGlobalShortcut(store.get('key_binding_spotlight'), presentation.toggleSpotlight)
 }
 
 function unRegisterGlobalShortcuts() {
@@ -1686,6 +1720,7 @@ function enableDrawMode() {
   hideWindow(extendedToolbarWindow)
 
   drawingMode = true
+  presentation.setActive(true)
   updateContextMenu()
 }
 
@@ -1706,6 +1741,7 @@ function enablePointerMode() {
   showExtendedToolbarWindow()
 
   drawingMode = false
+  presentation.setActive(true)
   updateContextMenu()
 
   releaseFocusBack()
@@ -1732,6 +1768,7 @@ function hideApp() {
   hideWindow(extendedToolbarWindow)
 
   drawingMode = false
+  presentation.setActive(false)
   updateContextMenu()
 
   releaseFocusBack()
@@ -1785,6 +1822,8 @@ function resetApp() {
     unRegisterGlobalShortcuts()
 
     store.clear()
+    presentation.setActive(false)
+    presentation.setHighlight(false)
     // 처음 설정으로 돌려도 다음 실행을 맨 처음 실행으로 치지 않는다.
     store.set('first_launch_done', true)
 
@@ -1834,6 +1873,7 @@ function startZoomMode() {
   }
 
   zoomModeStarting = true
+  presentation.setCapturing(true)
   mainWindow.webContents.send('prepare_zoom_capture')
 }
 
@@ -1863,6 +1903,7 @@ async function captureZoomImage() {
     }
 
     zoomModeStarting = false
+    presentation.setCapturing(false)
     zoomMode = true
     updateContextMenu()
 
@@ -1876,6 +1917,7 @@ async function captureZoomImage() {
     }
 
     zoomModeStarting = false
+    presentation.setCapturing(false)
     zoomMode = false
     updateContextMenu()
 
