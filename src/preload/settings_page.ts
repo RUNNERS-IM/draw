@@ -30,6 +30,7 @@ const api = {
     ipcRenderer.invoke('set_clear_drawings_on_hide', value),
   resetToOriginals: () => ipcRenderer.invoke('reset_to_originals'),
   setShowDrawingBorder: (value: unknown) => ipcRenderer.invoke('set_show_drawing_border', value),
+  setCursorHighlight: (value: boolean) => ipcRenderer.invoke('set_cursor_highlight', value),
   setCuteCursorMode: (value: unknown) => ipcRenderer.invoke('set_cute_cursor_mode', value),
   setPenSmoothing: (value: unknown) => ipcRenderer.invoke('set_pen_smoothing', value),
   setLaserTimeMs: (value: unknown) => ipcRenderer.invoke('set_laser_time', value),

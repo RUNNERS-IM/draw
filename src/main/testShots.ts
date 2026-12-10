@@ -190,10 +190,14 @@ export async function runDrawTestShots(config: TestShotsConfig, app: any) {
         pass.note(`화면들: ${JSON.stringify(screen.getAllDisplays().map((d) => d.bounds))}`)
         pass.note(`앱 메뉴:\n${labels(Menu.getApplicationMenu()?.items ?? []).join('\n')}`)
       }
-      await drawScenes(pass, app)
-      await settingsScenes(pass, app)
-      await popupScenes(pass)
-      errors.splice(0).forEach((line) => pass.note(line))
+      try {
+        await drawScenes(pass, app)
+        await presentationScenes(pass, app)
+        await settingsScenes(pass, app)
+        await popupScenes(pass)
+      } finally {
+        errors.splice(0).forEach((line) => pass.note(line))
+      }
     }
   })
 }
@@ -361,6 +365,95 @@ async function drawScenes(pass: TestShotPass, app: any) {
   await wait(600)
 }
 
+async function presentationScenes(pass: TestShotPass, app: any) {
+  const { mainWindow } = app.getWindows()
+  app.enableDrawMode()
+  await waitForElement(mainWindow, '#canvas', '발표 도구 그림판')
+  const send = (action: unknown) => mainWindow.webContents.send('test_action', action)
+  const badges = (): Promise<{ id: number; text: string }[]> =>
+    mainWindow.webContents.executeJavaScript('window.__drawNumberBadges')
+  const mark = async (x: number, y: number) => {
+    send({ type: 'mark', x, y })
+    await wait(120)
+  }
+  const verify = async (expected: string) => {
+    const actual = (await badges())
+      .map(({ text }) => Number(text))
+      .sort((a, b) => a - b)
+      .join(',')
+    if (actual !== expected) {
+      throw new Error(`번호 붙이기: 기대값 ${expected}, 실제 값 ${actual}`)
+    }
+  }
+
+  send({ type: 'clear' })
+  await wait(200)
+  send({ type: 'tool', tool: 'number' })
+  await wait(200)
+  await mark(190, 180)
+  await mark(300, 225)
+  await mark(410, 180)
+  await verify('1,2,3')
+  await pass.shot(mainWindow, 'main', '발표도구-번호')
+
+  const second = (await badges())[1]
+  send({ type: 'select', id: second.id })
+  await waitForElement(mainWindow, '#figure-toolbar', '번호 고르기')
+  await pass.shot(mainWindow, 'main', '발표도구-번호고르기')
+  await clickElement(mainWindow, '#figure-toolbar .toolbar__delete-button', '번호 지우기')
+  await verify('1,3')
+  send({ type: 'undo' })
+  await wait(120)
+  await verify('1,2,3')
+  await mark(350, 290)
+  await verify('1,2,3,4')
+  pass.note('번호 붙이기: 1·2·3 → 2 지우기 → 되돌리기로 2 복원 → 이어 4 확인')
+
+  const backdrop = await mainWindow.webContents.insertCSS(
+    `html { background: ${pass.theme === 'light' ? '#d5e5ee' : '#414b5c'} !important; }`
+  )
+  try {
+    const frame = { x: 300, y: 225, color: '#ff383c', highlight: true, spotlight: false }
+    const zoomImage = await mainWindow.webContents.capturePage()
+    const highlight = { ...frame, x: 300, y: 330 }
+    mainWindow.webContents.send('presentation_frame', highlight)
+    await waitForElement(mainWindow, '.presentation-highlight', '커서 강조')
+    await mainWindow.webContents.executeJavaScript(`
+      document.querySelector('#root_wrapper').dispatchEvent(new PointerEvent('pointerdown', {
+        button: 0, clientX: ${highlight.x}, clientY: ${highlight.y}, bubbles: true
+      }))
+    `)
+    await waitForElement(mainWindow, '.presentation-click-ring', '커서 클릭 고리')
+    await wait(80)
+    await pass.shot(mainWindow, 'main', '발표도구-커서강조')
+    const spotlight = { ...frame, highlight: false, spotlight: true }
+    mainWindow.webContents.send('presentation_frame', spotlight)
+    await waitForElement(mainWindow, '.presentation-spotlight', '스포트라이트')
+    await wait(180)
+    await pass.shot(mainWindow, 'main', '발표도구-스포트라이트')
+
+    mainWindow.webContents.send('show_zoom', {
+      imageDataUrl: zoomImage.toDataURL(),
+      initialZoomPoint: { x: frame.x, y: frame.y }
+    })
+    await waitForElement(mainWindow, '#zoom_layer', '정지 확대')
+    await waitForElement(mainWindow, '.presentation-spotlight', '정지 확대 위 스포트라이트')
+    await wait(350)
+    await pass.shot(mainWindow, 'main', '발표도구-정지확대와스포트라이트')
+  } finally {
+    mainWindow.webContents.send('presentation_frame', null)
+    mainWindow.webContents.send('stop_zoom')
+    await mainWindow.webContents.removeInsertedCSS(backdrop)
+  }
+  await waitForElement(mainWindow, '#canvas', '발표 도구 촬영 뒤 그림판')
+  send({ type: 'clear' })
+  await wait(120)
+  await mark(190, 180)
+  await verify('1')
+  send({ type: 'clear' })
+  app.enablePointerMode()
+}
+
 // 설정 창 하나(2026-11-08 창 통일): 그리기 · 일반 · 계정 · 정보 탭, 메뉴 막대 아이콘 끄기 · 켜기, ⌘, 메뉴, 가장 작은 높이.
 async function settingsScenes(pass: TestShotPass, app: any) {
   const { note, shot } = pass
@@ -412,6 +505,14 @@ async function settingsScenes(pass: TestShotPass, app: any) {
   await scrollDown()
   note(`설정 › 그리기 아래: ${await page(inspectLayout)}`)
   await shot(settingsWindow, 'settings', '그리기-아래')
+  for (const [selector, name] of [
+    ['#spotlight-shortcut', '스포트라이트'],
+    ['#cursor-highlight-switch', '커서강조']
+  ]) {
+    await page(`document.querySelector('${selector}').scrollIntoView({ block: 'center' })`)
+    await wait(150)
+    await shot(settingsWindow, 'settings', `발표도구-설정-${name}`)
+  }
 
   await tab(1)
   note(`설정 › 일반: ${await page(inspectLayout)}`)

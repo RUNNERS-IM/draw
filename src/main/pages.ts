@@ -8,6 +8,7 @@ export type PageName =
   | 'settings_page'
   | 'panel_page'
   | 'update_page'
+  | 'presentation_page'
 
 export function pageUrl(page: PageName): string {
   const devServer = process.env.ELECTRON_RENDERER_URL

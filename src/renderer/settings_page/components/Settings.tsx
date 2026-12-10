@@ -105,6 +105,7 @@ const HideTrayAlert = ({
 const ShortcutRow = ({
   title,
   description,
+  rowId,
   shortcut,
   onCheck,
   onChange,
@@ -112,11 +113,12 @@ const ShortcutRow = ({
   onRemove
 }: {
   title: string
-  description: string
+  description?: string
+  rowId?: string
   shortcut: any
   onCheck: (...args: any[]) => any
   onChange: (...args: any[]) => any
-  onReset: (...args: any[]) => any
+  onReset?: (...args: any[]) => any
   onRemove: (...args: any[]) => any
 }) => {
   const { t } = useTranslation()
@@ -124,10 +126,10 @@ const ShortcutRow = ({
   const canRemove = (shortcut.accelerator || shortcut.init) && shortcut.accelerator !== '[NULL]'
 
   return (
-    <div className="settings-item">
+    <div className="settings-item" id={rowId}>
       <div className="settings-item-info">
         <div className="settings-item-title">{title}</div>
-        <div className="settings-item-description">{description}</div>
+        {description && <div className="settings-item-description">{description}</div>}
       </div>
 
       <div className="settings-item-control">
@@ -155,6 +157,8 @@ const ShortcutRow = ({
 const Settings = (config: any) => {
   const { t } = useTranslation()
   const [showDrawingBorder, setShowDrawingBorder] = useState(config.show_drawing_border)
+  const [cursorHighlight, setCursorHighlight] = useState(Boolean(config.cursor_highlight))
+  const [spotlightShortcut, setSpotlightShortcut] = useState(config.key_binding_spotlight)
   const [cuteCursorMode, setCuteCursorMode] = useState(config.cute_cursor_mode)
   const [penSmoothing, setPenSmoothing] = useState(config.pen_smoothing)
   const [appIconColor, setAppIconColor] = useState(config.app_icon_color)
@@ -250,6 +254,9 @@ const Settings = (config: any) => {
       case 'key_binding_show_hide_whiteboard':
         setShowHideWhiteboard({ ...showHideWhiteboard, accelerator })
         break
+      case 'key_binding_spotlight':
+        setSpotlightShortcut(accelerator)
+        break
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator })
         break
@@ -293,6 +300,9 @@ const Settings = (config: any) => {
         break
       case 'key_binding_show_hide_whiteboard':
         setShowHideWhiteboard({ ...showHideWhiteboard, accelerator: '[NULL]' })
+        break
+      case 'key_binding_spotlight':
+        setSpotlightShortcut('[NULL]')
         break
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator: '[NULL]' })
@@ -553,6 +563,14 @@ const Settings = (config: any) => {
                   </div>
                 </div>
               </div>
+              <ShortcutRow
+                title={t('settings.spotlight')}
+                rowId="spotlight-shortcut"
+                shortcut={{ accelerator: spotlightShortcut }}
+                onCheck={canRegisterShortcut}
+                onChange={(acc: string) => applyShortcut('key_binding_spotlight', acc)}
+                onRemove={() => removeShortcut('key_binding_spotlight')}
+              />
             </Group>
 
             <Group title={t('settings.tabAppearance')}>
@@ -633,6 +651,27 @@ const Settings = (config: any) => {
                       <ChevronDown className="icon" strokeWidth={1.5} />
                     </div>
                   </div>
+                </div>
+              </div>
+
+              <div className="settings-item">
+                <div className="settings-item-info">
+                  <div className="settings-item-title">{t('settings.cursorHighlight')}</div>
+                </div>
+                <div className="settings-item-control">
+                  <button
+                    type="button"
+                    id="cursor-highlight-switch"
+                    role="switch"
+                    aria-label={t('settings.cursorHighlight')}
+                    aria-checked={cursorHighlight}
+                    className={`toggle ${cursorHighlight ? 'active' : ''}`}
+                    onClick={() => {
+                      const next = !cursorHighlight
+                      setCursorHighlight(next)
+                      void window.electronAPI.setCursorHighlight(next)
+                    }}
+                  />
                 </div>
               </div>
 
