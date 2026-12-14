@@ -277,6 +277,7 @@ const schema = {
     type: 'array',
     default: [1, 2]
   },
+  // 예전 판 「켤 때 작은 막대 띄우기」 값. 2026-12-14 「작은 막대 설정 두 칸」 1A 로 칸을 없애 더 읽지 않는다.
   starts_hidden: {
     type: 'boolean',
     default: false
@@ -1139,11 +1140,6 @@ function startDrawingWhenMainWindowLoaded() {
 function startAsHiddenCheck() {
   if (safeWasOpenedAtLogin()) {
     startAsHidden = true
-    return
-  }
-
-  if (store.get('starts_hidden')) {
-    startAsHidden = true
   }
 }
 
@@ -1372,7 +1368,6 @@ ipcMain.handle('get_configuration', () => {
     app_icon_color: store.get('app_icon_color'),
     launch_on_login: store.get('launch_on_login'),
     auto_check_updates: store.get('auto_check_updates'),
-    starts_hidden: store.get('starts_hidden'),
     clear_drawings_on_hide: store.get('clear_drawings_on_hide'),
     disable_toolbar_in_pointer_mode: store.get('disable_toolbar_in_pointer_mode'),
     tool_bar_orientation: store.get('tool_bar_orientation'),
@@ -1484,14 +1479,6 @@ ipcMain.handle('set_launch_on_login', (_event, value) => {
   safeSetLoginItemSettings({ openAtLogin: value })
 
   store.set('launch_on_login', value)
-
-  return null
-})
-
-ipcMain.handle('set_starts_hidden', (_event, value) => {
-  rawLog('Setting starts hidden:', value)
-
-  store.set('starts_hidden', value)
 
   return null
 })

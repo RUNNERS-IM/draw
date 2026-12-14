@@ -23,8 +23,6 @@ export const pastCooldownMs = 300
 export const SNAP_ANGLE = Math.PI / 12 // 45°
 export const highlighterAlpha = 0.35
 export const eraserAlpha = 0.5
-export const minWhiteboardWidth = 350
-export const minWhiteboardHeight = 350
 
 export const zoomLevels = [1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4]
 export const initialZoomIndex = 3

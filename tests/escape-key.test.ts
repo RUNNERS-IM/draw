@@ -13,16 +13,13 @@ describe('그리기 Esc', () => {
     expect(isSingleEscape({ ...escape, defaultPrevented: true })).toBe(false)
   })
 
-  it('화이트보드 크기 조절을 마치거나 옆 판만 닫는다', () => {
-    expect(whiteboardKeyAction(escape, true, false, false)).toBe('finish-resize')
-    expect(whiteboardKeyAction(escape, false, true, false)).toBe('close-sidebar')
-    expect(whiteboardKeyAction(escape, false, false, false)).toBeUndefined()
+  it('열린 화이트보드 옆 판만 닫는다', () => {
+    expect(whiteboardKeyAction(escape, true, false)).toBe('close-sidebar')
+    expect(whiteboardKeyAction(escape, false, false)).toBeUndefined()
   })
 
   it('글 입력이 먼저 Esc를 처리하고 아직 열린 화이트보드 옆 판을 닫지 않는다', () => {
-    expect(whiteboardKeyAction(escape, false, true, true)).toBeUndefined()
-    expect(
-      whiteboardKeyAction({ ...escape, defaultPrevented: true }, false, true, false)
-    ).toBeUndefined()
+    expect(whiteboardKeyAction(escape, true, true)).toBeUndefined()
+    expect(whiteboardKeyAction({ ...escape, defaultPrevented: true }, true, false)).toBeUndefined()
   })
 })

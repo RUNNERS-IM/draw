@@ -185,10 +185,7 @@ const Application = (settings: any) => {
   const initialShowToolbar = settings.show_tool_bar
   const initialShowWhiteboard = settings.show_whiteboard
   const initialWhiteboardTheme = settings.whiteboard_color
-  const initialWhiteboardLayout = settings.whiteboard_layout
-  const initialWhiteboardOpacity = settings.whiteboard_opacity
   const initialWhiteboardStyle = settings.whiteboard_style
-  const initialWhiteboardSpacing = settings.whiteboard_spacing
   const initialShowDrawingBorder = settings.show_drawing_border
   const initialCuteCursorMode = settings.cute_cursor_mode
   const initialPenSmoothing = settings.pen_smoothing
@@ -285,10 +282,7 @@ const Application = (settings: any) => {
   const [pointerMode, setPointerMode] = useState(false)
   const [showWhiteboard, setShowWhiteboard] = useState(initialShowWhiteboard)
   const [whiteboardTheme, setWhiteboardTheme] = useState(initialWhiteboardTheme)
-  const [whiteboardLayout, setWhiteboardLayout] = useState(initialWhiteboardLayout)
-  const [whiteboardOpacity, setWhiteboardOpacity] = useState(initialWhiteboardOpacity)
   const [whiteboardPatternStyle, setWhiteboardPatternStyle] = useState(initialWhiteboardStyle)
-  const [whiteboardSpacing, setWhiteboardSpacing] = useState(initialWhiteboardSpacing)
   const [toolbarLastActiveBrush, setToolbarLastActiveBrush] = useState(initialToolbarDefaultBrush)
   const [toolbarLastActiveFigure, setToolbarLastActiveFigure] = useState(
     initialToolbarDefaultFigure
@@ -2016,10 +2010,7 @@ const Application = (settings: any) => {
 
     setColorList(createApplicationColorList(newSettings.tool_bar_color_palette))
     setWhiteboardTheme(newSettings.whiteboard_color)
-    setWhiteboardLayout(newSettings.whiteboard_layout)
-    setWhiteboardOpacity(newSettings.whiteboard_opacity)
     setWhiteboardPatternStyle(newSettings.whiteboard_style)
-    setWhiteboardSpacing(newSettings.whiteboard_spacing)
     setShowDrawingBorder(newSettings.show_drawing_border)
     setCuteCursorMode(newSettings.cute_cursor_mode)
     setPenSmoothing(newSettings.pen_smoothing)
@@ -2111,27 +2102,9 @@ const Application = (settings: any) => {
     invokeSetSettings({ whiteboard_color: theme })
   }
 
-  const handleChangeWhiteboardOpacity = (opacity: number) => {
-    setWhiteboardOpacity(opacity)
-    invokeSetSettings({ whiteboard_opacity: opacity })
-  }
-
   const handleChangeWhiteboardPatternStyle = (style: any) => {
     setWhiteboardPatternStyle(style)
     invokeSetSettings({ whiteboard_style: style })
-  }
-
-  const handleChangeWhiteboardSpacing = (spacing: number) => {
-    setWhiteboardSpacing(spacing)
-    invokeSetSettings({ whiteboard_spacing: spacing })
-  }
-
-  const handleChangeWhiteboardLayout = (layout: string, saveToStore = false) => {
-    setWhiteboardLayout(layout)
-
-    if (saveToStore) {
-      invokeSetSettings({ whiteboard_layout: layout })
-    }
   }
 
   const handleToastClicked = () => {
@@ -2229,15 +2202,9 @@ const Application = (settings: any) => {
       {zoomInfo.status === 'inactive' && showWhiteboard && !pointerMode && (
         <Whiteboard
           theme={whiteboardTheme}
-          layout={whiteboardLayout}
-          opacity={whiteboardOpacity}
           patternStyle={whiteboardPatternStyle}
-          spacing={whiteboardSpacing}
           onChangeTheme={handleChangeWhiteboardTheme}
-          onChangeOpacity={handleChangeWhiteboardOpacity}
           onChangePatternStyle={handleChangeWhiteboardPatternStyle}
-          onChangeSpacing={handleChangeWhiteboardSpacing}
-          onChangeLayout={handleChangeWhiteboardLayout}
         />
       )}
 

@@ -240,12 +240,6 @@ body {
     color: var(--rw-text);
   }
 
-  .account-empty-description {
-    font-size: var(--rw-font-small);
-    line-height: 14px;
-    color: var(--rw-text-secondary);
-  }
-
   .rw-button {
     margin-top: 8px;
   }
@@ -568,6 +562,8 @@ body {
 
   .toolbar-colors-control {
     display: flex;
+    margin: 0;
+    padding: 0;
 
     .toolbar-color-slot-anchor {
       position: relative;

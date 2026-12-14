@@ -25,7 +25,6 @@ const api = {
   // 메인이 실제로 바꾼 값(아이콘이 지금 보이는가)을 돌려준다.
   setShowTrayIcon: (value: boolean): Promise<boolean> =>
     ipcRenderer.invoke('set_show_tray_icon', value),
-  setStartsHidden: (value: unknown) => ipcRenderer.invoke('set_starts_hidden', value),
   setClearDrawingsOnHide: (value: unknown) =>
     ipcRenderer.invoke('set_clear_drawings_on_hide', value),
   resetToOriginals: () => ipcRenderer.invoke('reset_to_originals'),

@@ -337,7 +337,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
   app.hidePanel()
   await wait(400)
 
-  // 화이트보드: 켠 모습, 설정 칸(바탕색 · 진하기 · 무늬 간격 · 무늬), 크기 · 자리 바꾸기 틀. 글이 언어마다 나오는지 본다.
+  // 화이트보드: 켠 모습, 설정 칸(바탕색 · 무늬). 글이 언어마다 나오는지 본다.
   const board = (script: string) => mainWindow.webContents.executeJavaScript(script)
   mainWindow.webContents.send('toggle_whiteboard')
   await wait(600)
@@ -348,15 +348,6 @@ async function drawScenes(pass: TestShotPass, app: any) {
     `화이트보드 설정 칸: ${await board("[...document.querySelectorAll('.whiteboard-sidebar__head, .whiteboard-sidebar__label, .whiteboard-sidebar__theme, .whiteboard-sidebar__style')].map((el) => el.textContent.trim()).join(' | ')")}`
   )
   await shot(mainWindow, 'main', '화이트보드-설정')
-  await board("document.querySelector('.whiteboard-sidebar__label-link')?.click()")
-  await wait(500)
-  note(
-    `화이트보드 크기 틀 안내: ${await board("document.querySelector('.whiteboard-resize-frame__hint')?.textContent ?? '(없음)'")}`
-  )
-  await shot(mainWindow, 'main', '화이트보드-크기바꾸기')
-  await board(
-    "document.querySelector('.whiteboard-resize-frame')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))"
-  )
   await wait(400)
   mainWindow.webContents.send('toggle_whiteboard')
   await wait(400)

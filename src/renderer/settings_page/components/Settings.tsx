@@ -169,7 +169,6 @@ const Settings = (config: any) => {
   const [laserTimeMs, setLaserTimeMs] = useState(config.laser_time)
   const [launchOnLogin, setLaunchOnLogin] = useState(config.launch_on_login)
   const [autoCheckUpdates, setAutoCheckUpdates] = useState(config.auto_check_updates)
-  const [startsHidden, setStartsHidden] = useState(config.starts_hidden)
   const [clearDrawingsOnHide, setClearDrawingsOnHide] = useState(config.clear_drawings_on_hide)
   const [disableToolbarInPointerMode, setDisableToolbarInPointerMode] = useState(
     config.disable_toolbar_in_pointer_mode
@@ -364,13 +363,6 @@ const Settings = (config: any) => {
     window.electronAPI.checkUpdate()
   }
 
-  const toggleStartsHidden = () => {
-    const nextState = !startsHidden
-    setStartsHidden(nextState)
-
-    window.electronAPI.setStartsHidden(nextState)
-  }
-
   const toggleClearDrawingsOnHide = () => {
     const nextState = !clearDrawingsOnHide
     setClearDrawingsOnHide(nextState)
@@ -495,7 +487,6 @@ const Settings = (config: any) => {
             <Group title={t('settings.tabShortcuts')}>
               <ShortcutRow
                 title={t('settings.showHideApp')}
-                description={t('settings.showHideAppDesc')}
                 shortcut={showHideApp}
                 onCheck={canRegisterShortcut}
                 onChange={(acc: any) => applyShortcut('key_binding_show_hide_app', acc)}
@@ -505,7 +496,6 @@ const Settings = (config: any) => {
 
               <ShortcutRow
                 title={t('settings.showHideToolbar')}
-                description={t('settings.showHideToolbarDesc')}
                 shortcut={showHideToolbar}
                 onCheck={canRegisterShortcut}
                 onChange={(acc: any) => applyShortcut('key_binding_show_hide_toolbar', acc)}
@@ -516,7 +506,6 @@ const Settings = (config: any) => {
               {HIDDEN_FEATURES && (
                 <ShortcutRow
                   title={t('settings.showHideWhiteboard')}
-                  description={t('settings.showHideWhiteboardDesc')}
                   shortcut={showHideWhiteboard}
                   onCheck={canRegisterShortcut}
                   onChange={(acc: any) => applyShortcut('key_binding_show_hide_whiteboard', acc)}
@@ -527,7 +516,6 @@ const Settings = (config: any) => {
 
               <ShortcutRow
                 title={t('settings.clearDesk')}
-                description={t('settings.clearDeskDesc')}
                 shortcut={clearDesk}
                 onCheck={canRegisterShortcut}
                 onChange={(acc: any) => applyShortcut('key_binding_clear_desk', acc)}
@@ -538,7 +526,7 @@ const Settings = (config: any) => {
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.colorSwap')}</div>
-                  <div className="settings-item-description">{t('settings.colorSwapDesc')}</div>
+                  <div className="settings-item-description">X</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -577,7 +565,6 @@ const Settings = (config: any) => {
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.toolbarColors')}</div>
-                  <div className="settings-item-description">{t('settings.toolbarColorsDesc')}</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -691,7 +678,6 @@ const Settings = (config: any) => {
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.smooth')}</div>
-                  <div className="settings-item-description">{t('settings.smoothDesc')}</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -719,7 +705,6 @@ const Settings = (config: any) => {
                 <div className="settings-item">
                   <div className="settings-item-info">
                     <div className="settings-item-title">{t('settings.fadeDelay')}</div>
-                    <div className="settings-item-description">{t('settings.fadeDelayDesc')}</div>
                   </div>
 
                   <div className="settings-item-control">
@@ -751,9 +736,6 @@ const Settings = (config: any) => {
 
                     <div className="settings-item-info">
                       <div className="settings-item-title">{t('settings.fadeDuration')}</div>
-                      <div className="settings-item-description">
-                        {t('settings.fadeDurationDesc')}
-                      </div>
                     </div>
 
                     <div className="settings-item-control">
@@ -785,9 +767,6 @@ const Settings = (config: any) => {
                 <div className="settings-item">
                   <div className="settings-item-info">
                     <div className="settings-item-title">{t('settings.laserDuration')}</div>
-                    <div className="settings-item-description">
-                      {t('settings.laserDurationDesc')}
-                    </div>
                   </div>
 
                   <div className="settings-item-control">
@@ -832,7 +811,6 @@ const Settings = (config: any) => {
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.autoUpdate')}</div>
-                  <div className="settings-item-description">{t('settings.autoUpdateDesc')}</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -894,19 +872,6 @@ const Settings = (config: any) => {
                       <ChevronDown className="icon" strokeWidth={1.5} />
                     </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="settings-item">
-                <div className="settings-item-info">
-                  <div className="settings-item-title">{t('settings.showOnLaunch')}</div>
-                </div>
-
-                <div className="settings-item-control">
-                  <div
-                    className={`toggle ${startsHidden ? '' : 'active'}`}
-                    onClick={toggleStartsHidden}
-                  />
                 </div>
               </div>
 
