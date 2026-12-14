@@ -1,3 +1,6 @@
+import { PresentationLayer } from '../../presentation_page/PresentationEffect'
+import { getCursorColor } from './components/drawer/figures'
+import { isSingleEscape } from './utils/escapeKey'
 import type { ComponentType } from 'react'
 import type { Figure, Point } from './types'
 import '../../../runners-account/runners-window.css'
@@ -58,8 +61,11 @@ import {
   X,
   MousePointer2,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Hash
 } from 'lucide-react'
+
+import { badgePoints, nextBadgeNumber, resizeBadge } from './utils/numberBadge'
 
 import {
   fadeOutDestroyAfterMs,
@@ -73,7 +79,6 @@ import {
   widthList,
   minObjectDistance,
   pastCooldownMs,
-  escDoubleTapMs,
   updateStoreDelay,
   initialZoomIndex
 } from './constants'
@@ -93,6 +98,7 @@ const Icons = {
   Oval: lucide(Circle),
   Line: lucide(Minus),
   Text: lucide(Type),
+  Number: lucide(Hash),
   Highlighter: lucide(Highlighter),
   Laser: lucide(Zap),
   Eraser: lucide(Eraser),
@@ -179,10 +185,7 @@ const Application = (settings: any) => {
   const initialShowToolbar = settings.show_tool_bar
   const initialShowWhiteboard = settings.show_whiteboard
   const initialWhiteboardTheme = settings.whiteboard_color
-  const initialWhiteboardLayout = settings.whiteboard_layout
-  const initialWhiteboardOpacity = settings.whiteboard_opacity
   const initialWhiteboardStyle = settings.whiteboard_style
-  const initialWhiteboardSpacing = settings.whiteboard_spacing
   const initialShowDrawingBorder = settings.show_drawing_border
   const initialCuteCursorMode = settings.cute_cursor_mode
   const initialPenSmoothing = settings.pen_smoothing
@@ -208,7 +211,6 @@ const Application = (settings: any) => {
   const key_show_hide_whiteboard = settings.key_binding_show_hide_whiteboard
   const key_clear_desk = settings.key_binding_clear_desk
   const key_binding_open_settings = settings.key_binding_open_settings
-  const key_binding_make_screenshot = settings.key_binding_make_screenshot
   const key_binding_start_zoom = settings.key_binding_start_zoom
 
   const testActionRef = useRef<any>(null)
@@ -229,6 +231,9 @@ const Application = (settings: any) => {
         setUndoStackFigures
       } = testActionRef.current
 
+      if (action.type === 'mark') {
+        testActionRef.current.handleMouseDown({ x: action.x, y: action.y })
+      }
       if (action.type === 'tool') {
         handleChangeTool(action.tool)
       }
@@ -277,10 +282,7 @@ const Application = (settings: any) => {
   const [pointerMode, setPointerMode] = useState(false)
   const [showWhiteboard, setShowWhiteboard] = useState(initialShowWhiteboard)
   const [whiteboardTheme, setWhiteboardTheme] = useState(initialWhiteboardTheme)
-  const [whiteboardLayout, setWhiteboardLayout] = useState(initialWhiteboardLayout)
-  const [whiteboardOpacity, setWhiteboardOpacity] = useState(initialWhiteboardOpacity)
   const [whiteboardPatternStyle, setWhiteboardPatternStyle] = useState(initialWhiteboardStyle)
-  const [whiteboardSpacing, setWhiteboardSpacing] = useState(initialWhiteboardSpacing)
   const [toolbarLastActiveBrush, setToolbarLastActiveBrush] = useState(initialToolbarDefaultBrush)
   const [toolbarLastActiveFigure, setToolbarLastActiveFigure] = useState(
     initialToolbarDefaultFigure
@@ -304,7 +306,6 @@ const Application = (settings: any) => {
   const [clearDrawingsOnHide, setClearDrawingsOnHide] = useState(initialClearDrawingsOnHide)
   const [mainColorIndex, setMainColorIndex] = useState(initialMainColorIndex)
   const [secondaryColorIndex, setSecondaryColorIndex] = useState(initialSecondaryColorIndex)
-  const [showScreenshotFlash, setShowScreenshotFlash] = useState(false)
   const [zoomInfo, setZoomInfo] = useState<any>({ status: 'inactive' }) // 'inactive', 'capturing', 'zooming', 'drawing', 'resuming', 'exiting'
   const [toastInfo, setToastInfo] = useState<any>(null)
   const [fadeOpacity, setFadeOpacity] = useState(1)
@@ -321,7 +322,6 @@ const Application = (settings: any) => {
     window.electronAPI.onToggleWhiteboard(handleToggleWhiteboard)
     window.electronAPI.onRefreshSettings(handleRefreshSettings)
     window.electronAPI.onUpdateToolbarPosition(handleUpdateToolbarPosition)
-    window.electronAPI.onScreenshotFlash(handleScreenshotFlash)
     window.electronAPI.onShowNotification(handleShowNotification)
     window.electronAPI.onPrepareZoomCapture(handlePrepareZoomCapture)
     window.electronAPI.onShowZoom(handleShowZoom)
@@ -330,7 +330,6 @@ const Application = (settings: any) => {
   }, [])
 
   const lastPasteAtRef = useRef(0)
-  const lastEscapeAtRef = useRef(0)
   const lastZoomShortcutAtRef = useRef(0)
 
   useEffect(() => {
@@ -352,6 +351,10 @@ const Application = (settings: any) => {
 
   const handleKeyDown = useCallback(
     (event: any) => {
+      if (event.defaultPrevented) {
+        return
+      }
+
       if (zoomInfo.status === 'capturing' || zoomInfo.status === 'exiting') {
         event.preventDefault()
         return
@@ -424,11 +427,6 @@ const Application = (settings: any) => {
         invokeOpenSettings()
         return
       }
-      if (eventMatches(event, key_binding_make_screenshot)) {
-        event.preventDefault()
-        invokeMakeScreenshot()
-        return
-      }
       if (ctrlOrMeta && !['v', 'c', 'z'].includes(eventKey)) {
         return
       }
@@ -466,6 +464,9 @@ const Application = (settings: any) => {
 
               const newFigure = {
                 ...clipboardFigure,
+                ...(clipboardFigure.type === 'number'
+                  ? { text: String(nextBadgeNumber(allFigures)) }
+                  : {}),
                 id: Date.now(),
                 points: moveToCoordinates(clipboardFigure, x, y)
               }
@@ -609,7 +610,7 @@ const Application = (settings: any) => {
           break
         }
         case 'escape': {
-          if (eventRepeat) {
+          if (!isSingleEscape(event)) {
             break
           }
 
@@ -629,13 +630,8 @@ const Application = (settings: any) => {
             break
           }
 
-          const now = Date.now()
-          if (now - lastEscapeAtRef.current < escDoubleTapMs) {
-            lastEscapeAtRef.current = 0
-            invokePointerMode()
-          } else {
-            lastEscapeAtRef.current = now
-          }
+          event.preventDefault()
+          invokePointerMode()
 
           break
         }
@@ -1075,6 +1071,10 @@ const Application = (settings: any) => {
           return figure
         }
 
+        if (figure.type === 'number') {
+          return resizeBadge(figure, newWidthIndex)
+        }
+
         if (figure.type === 'text') {
           const [width, height] = calculateCanvasTextWidth(figure.text, newWidthIndex)
 
@@ -1360,6 +1360,26 @@ const Application = (settings: any) => {
     // Diactivate text editor
     if (textEditorContainer) {
       setTextEditorContainer({ ...textEditorContainer, isActive: false })
+    }
+
+    if (activeTool === 'number') {
+      const figure = {
+        id: Date.now(),
+        type: 'number',
+        text: String(nextBadgeNumber(allFigures)),
+        colorIndex: activeColorIndex,
+        widthIndex: activeWidthIndex,
+        points: badgePoints(x, y, activeWidthIndex),
+        rainbowColorDeg
+      } as Figure
+      setActiveFigureInfo(null)
+      setAllFigures((previous) => [...previous, figure])
+      setUndoStackFigures((previous: { type: 'add' | 'remove'; figures: Figure[] }[]) => [
+        ...previous,
+        { type: 'add', figures: [figure] }
+      ])
+      setRedoStackFigures([])
+      return
     }
 
     // With Active Figure
@@ -1936,12 +1956,6 @@ const Application = (settings: any) => {
     window.electronAPI.invokeOpenSettings()
   }
 
-  const invokeMakeScreenshot = () => {
-    console.log('Renderer -> Main: Invoke Make Screenshot')
-
-    window.electronAPI.invokeMakeScreenshot()
-  }
-
   const invokeOpenNotification = (info: any) => {
     console.log('Renderer -> Main: Invoke Open Notification')
 
@@ -1976,7 +1990,6 @@ const Application = (settings: any) => {
     setUndoStackFigures([])
     setRedoStackFigures([])
     setClipboardFigure(null)
-    setShowScreenshotFlash(false)
     setToastInfo(null)
   }
 
@@ -1997,10 +2010,7 @@ const Application = (settings: any) => {
 
     setColorList(createApplicationColorList(newSettings.tool_bar_color_palette))
     setWhiteboardTheme(newSettings.whiteboard_color)
-    setWhiteboardLayout(newSettings.whiteboard_layout)
-    setWhiteboardOpacity(newSettings.whiteboard_opacity)
     setWhiteboardPatternStyle(newSettings.whiteboard_style)
-    setWhiteboardSpacing(newSettings.whiteboard_spacing)
     setShowDrawingBorder(newSettings.show_drawing_border)
     setCuteCursorMode(newSettings.cute_cursor_mode)
     setPenSmoothing(newSettings.pen_smoothing)
@@ -2018,16 +2028,6 @@ const Application = (settings: any) => {
     })
   }
 
-  const handleScreenshotFlash = () => {
-    console.log('Main -> Renderer: Show Screenshot Flash')
-
-    setShowScreenshotFlash(true)
-  }
-
-  const handleScreenshotFlashAnimationEnd = () => {
-    setShowScreenshotFlash(false)
-  }
-
   const handleShowNotification = (data: any) => {
     console.log('Main -> Renderer: Show Notification')
 
@@ -2043,7 +2043,6 @@ const Application = (settings: any) => {
   const handleShowZoom = (info: any) => {
     console.log('Main -> Renderer: Show Zoom')
 
-    setShowScreenshotFlash(false)
     setToastInfo(null)
 
     setZoomInfo({
@@ -2103,27 +2102,9 @@ const Application = (settings: any) => {
     invokeSetSettings({ whiteboard_color: theme })
   }
 
-  const handleChangeWhiteboardOpacity = (opacity: number) => {
-    setWhiteboardOpacity(opacity)
-    invokeSetSettings({ whiteboard_opacity: opacity })
-  }
-
   const handleChangeWhiteboardPatternStyle = (style: any) => {
     setWhiteboardPatternStyle(style)
     invokeSetSettings({ whiteboard_style: style })
-  }
-
-  const handleChangeWhiteboardSpacing = (spacing: number) => {
-    setWhiteboardSpacing(spacing)
-    invokeSetSettings({ whiteboard_spacing: spacing })
-  }
-
-  const handleChangeWhiteboardLayout = (layout: string, saveToStore = false) => {
-    setWhiteboardLayout(layout)
-
-    if (saveToStore) {
-      invokeSetSettings({ whiteboard_layout: layout })
-    }
   }
 
   const handleToastClicked = () => {
@@ -2210,27 +2191,20 @@ const Application = (settings: any) => {
     ['permanent', 'fade', 'dot'].includes(cuteCursorMode) &&
     !(cuteCursorMode === 'dot' && canvasCursorType !== 'default')
 
+  const presentationColor = getCursorColor(colorList, activeColorIndex, rainbowColorDeg)
+  useEffect(() => window.electronAPI.setPresentationColor(presentationColor), [presentationColor])
+
   const activeFigure = activeFigureInfo && findActiveFigure()
   const showSubToolbar = activeFigure && !isActiveFigureMoving()
 
   const drawingContent = (
     <>
-      {showScreenshotFlash && (
-        <div className="screenshot-flash" onAnimationEnd={handleScreenshotFlashAnimationEnd} />
-      )}
-
       {zoomInfo.status === 'inactive' && showWhiteboard && !pointerMode && (
         <Whiteboard
           theme={whiteboardTheme}
-          layout={whiteboardLayout}
-          opacity={whiteboardOpacity}
           patternStyle={whiteboardPatternStyle}
-          spacing={whiteboardSpacing}
           onChangeTheme={handleChangeWhiteboardTheme}
-          onChangeOpacity={handleChangeWhiteboardOpacity}
           onChangePatternStyle={handleChangeWhiteboardPatternStyle}
-          onChangeSpacing={handleChangeWhiteboardSpacing}
-          onChangeLayout={handleChangeWhiteboardLayout}
         />
       )}
 
@@ -2246,6 +2220,7 @@ const Application = (settings: any) => {
         />
       )}
 
+      <PresentationLayer clicks={!pointerMode} behindDrawings />
       {rippleEffects && <RippleEffect rippleEffects={rippleEffects} />}
 
       {textEditorContainer && (
@@ -2332,6 +2307,7 @@ const Application = (settings: any) => {
   )
 
   testActionRef.current = {
+    handleMouseDown,
     setActiveFigureInfo,
     handleChangeTool,
     handleUndo,
@@ -2343,6 +2319,9 @@ const Application = (settings: any) => {
   }
   if (DRAW_TEST_BUILD && typeof window !== 'undefined') {
     window.__drawFigureCount = allFigures.length
+    window.__drawNumberBadges = allFigures
+      .filter((figure) => figure.type === 'number' && !figure.erased)
+      .map(({ id, text }) => ({ id, text }))
   }
 
   if (zoomInfo.status === 'capturing') {
@@ -2369,6 +2348,7 @@ const Application = (settings: any) => {
           onStartExitZoom={handleStartExitZoom}
           onExitZoom={handleExitZoom}
         />
+        <PresentationLayer clicks />
       </div>
     )
   }
@@ -2378,6 +2358,7 @@ const Application = (settings: any) => {
       <div
         id="root_wrapper"
         className={manipulation}
+
         onPointerMove={handleMousePosition}
         onContextMenu={handleResumeZoom}
       >
@@ -2397,6 +2378,7 @@ const Application = (settings: any) => {
     <div
       id="root_wrapper"
       className={manipulation}
+
       onPointerMove={handleMousePosition}
       onContextMenu={handleContextMenu}
     >

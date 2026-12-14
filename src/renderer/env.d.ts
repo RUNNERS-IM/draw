@@ -10,6 +10,7 @@ declare global {
     electronAPI: AppApi & ExtendedToolbarApi & PanelApi & SettingsApi & UpdateApi
     // 시험 모드가 그림 수를 읽는 값.
     __drawFigureCount?: number
+    __drawNumberBadges?: { id: number; text?: string }[]
   }
 }
 

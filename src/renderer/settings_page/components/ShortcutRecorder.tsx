@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { debounce } from 'lodash'
 import { ArrowBigUp, ChevronUp, Command, Option } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { shortcutKeyLabel } from '../../../shared/shortcutLabel'
 
 const HotkeyPill = ({ accelerator }: { accelerator: any }) => {
   const humanizedKey = (key: string) => {
@@ -12,7 +13,7 @@ const HotkeyPill = ({ accelerator }: { accelerator: any }) => {
       Shift: <ArrowBigUp size={12} strokeWidth={1.5} />
     }
 
-    return keyMap[key] || key
+    return window.electronAPI.isMac ? keyMap[key] || key : shortcutKeyLabel(key, false)
   }
 
   return (

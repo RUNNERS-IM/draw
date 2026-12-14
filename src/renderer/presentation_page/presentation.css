@@ -1,0 +1,46 @@
+.presentation-effect {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.presentation-effect--behind {
+  z-index: -1;
+}
+
+.presentation-spotlight {
+  width: 100%;
+  height: 100%;
+}
+
+.presentation-highlight,
+.presentation-click-ring {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.presentation-highlight {
+  width: 38px;
+  height: 38px;
+  opacity: 0.35;
+}
+
+.presentation-click-ring {
+  width: 38px;
+  height: 38px;
+  border: 2px solid;
+  animation: presentation-click 420ms ease-out both;
+}
+
+@keyframes presentation-click {
+  from {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}

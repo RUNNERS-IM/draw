@@ -240,12 +240,6 @@ body {
     color: var(--rw-text);
   }
 
-  .account-empty-description {
-    font-size: var(--rw-font-small);
-    line-height: 14px;
-    color: var(--rw-text-secondary);
-  }
-
   .rw-button {
     margin-top: 8px;
   }
@@ -306,6 +300,8 @@ body {
       // kit 스위치(runners-menu.css .rm-knob)와 같은 크기 · 움직임: 길 44 x 20, 알약 동그라미 26 x 16.
       // 켜짐은 kit 파랑, 동그라미는 켜짐 · 꺼짐 모두 흰색(2026-11-16 켜짐 부가 색 1A 2A)
       .toggle {
+        border: 0;
+        padding: 0;
         position: relative;
         flex: none;
         width: 44px;
@@ -333,6 +329,10 @@ body {
 
           &::after {
             transform: translateX(14px);
+          }
+
+          &:dir(rtl)::after {
+            transform: translateX(-14px);
           }
         }
       }
@@ -562,6 +562,8 @@ body {
 
   .toolbar-colors-control {
     display: flex;
+    margin: 0;
+    padding: 0;
 
     .toolbar-color-slot-anchor {
       position: relative;

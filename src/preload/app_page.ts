@@ -2,14 +2,37 @@ console.log('[DRAW]: Main page preloading...')
 
 import { contextBridge, ipcRenderer } from 'electron'
 
+import type { PresentationFrame } from '../shared/presentation'
+
+// 샌드박스 안의 preload 는 빌드가 나눠 만든 공용 JS 파일을 require 할 수 없다.
+let currentFrame: PresentationFrame | null = null
+const subscribers = new Set<(frame: PresentationFrame | null) => void>()
+
+ipcRenderer.on('presentation_frame', (_event, frame: PresentationFrame | null) => {
+  currentFrame = frame
+  for (const subscribe of subscribers) {
+    subscribe(frame)
+  }
+})
+
+function onPresentationFrame(callback: (frame: PresentationFrame | null) => void) {
+  subscribers.add(callback)
+  callback(currentFrame)
+  return () => {
+    subscribers.delete(callback)
+  }
+}
+
 const api = {
+  onPresentationFrame,
+  setPresentationColor: (color: string) => ipcRenderer.send('presentation_color', color),
   locale: ipcRenderer.sendSync('get_locale'),
+  isMac: process.platform === 'darwin',
 
   // Renderer -> Main
   invokeCloseApp: () => ipcRenderer.invoke('close_app'),
-  invokePointerMode: () => ipcRenderer.invoke('toggle_draw_or_pointer_window'),
+  invokePointerMode: () => ipcRenderer.invoke('enable_pointer_mode'),
   invokeOpenSettings: () => ipcRenderer.invoke('open_settings'),
-  invokeMakeScreenshot: () => ipcRenderer.invoke('make_screenshot'),
   invokeRequestZoomStart: () => ipcRenderer.invoke('request_zoom_start'),
   invokeCaptureZoomImage: () => ipcRenderer.invoke('capture_zoom_image'),
   invokeRejectZoomStart: () => ipcRenderer.invoke('reject_zoom_start'),
@@ -43,9 +66,6 @@ const api = {
   },
   onUpdateToolbarPosition: (callback: (...args: any[]) => any) => {
     ipcRenderer.on('update_toolbar_position', (_event, newSettings) => callback(newSettings))
-  },
-  onScreenshotFlash: (callback: (...args: any[]) => any) => {
-    ipcRenderer.on('screenshot_flash', () => callback())
   },
   onShowNotification: (callback: (...args: any[]) => any) => {
     ipcRenderer.on('show_notification', (_event, data) => callback(data))
