@@ -4,3 +4,8 @@
   user-select: none;
   cursor: default;
 }
+
+/* 묶음 사이는 선 없이 여백만 둔다(구분선 안 씀). 높이는 kit 구분선이 차지하던 자리와 같다. */
+.panel-gap {
+  height: calc(var(--rm-sep-gap) * 2 + 1px);
+}

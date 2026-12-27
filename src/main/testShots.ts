@@ -224,7 +224,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
   await shot(panelWindow, 'menu', '패널-클릭모드')
   const panelRows = () =>
     panelWindow.webContents.executeJavaScript(
-      "[...document.querySelectorAll('.rm-head, .rm-item, .rm-separator')].map((node) => node.classList.contains('rm-separator') ? '—' : node.textContent).join(' | ')"
+      "[...document.querySelectorAll('.rm-head, .rm-item, .panel-gap')].map((node) => node.classList.contains('panel-gap') ? '—' : node.textContent).join(' | ')"
     )
   note(`패널 줄(클릭 모드): ${await panelRows()}`)
 
@@ -604,6 +604,8 @@ async function accountScenes(pass: TestShotPass, app: any, settingsWindow: Elect
   await clickElement(settingsWindow, '.account-empty .rw-button', '계정에서 로그인 열기')
   await waitForElement(settingsWindow, '.ra-sheet .ra-submit', '로그인 창 열기')
   note(`로그인 창: ${await page(inspectLayout)}`)
+  // 시트가 떠오르는 움직임이 끝나기 전에 찍으면 빈 창이 찍힌다(12-19 전수검사 10판 중 5판).
+  await wait(400)
   await shot(settingsWindow, 'account', '로그인창')
 
   // 시트가 좁아져도 한국어 안내 글은 낱말 사이에서만 줄이 바뀐다(kit 0.1.34 word-break: keep-all).
