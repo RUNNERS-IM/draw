@@ -224,7 +224,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
   await shot(panelWindow, 'menu', '패널-클릭모드')
   const panelRows = () =>
     panelWindow.webContents.executeJavaScript(
-      "[...document.querySelectorAll('.rm-head, .rm-item, .rm-separator')].map((node) => node.classList.contains('rm-separator') ? '—' : node.textContent).join(' | ')"
+      "[...document.querySelectorAll('.rm-head, .rm-item, .panel-gap')].map((node) => node.classList.contains('panel-gap') ? '—' : node.textContent).join(' | ')"
     )
   note(`패널 줄(클릭 모드): ${await panelRows()}`)
 
