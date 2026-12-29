@@ -139,5 +139,12 @@
   "settings.recordShortcut": "设置快捷键",
   "settings.recordingShortcut": "请按下按键…",
   "notify.zoomFailed": "无法截取放大画面",
-  "notify.settings": "设置"
+  "notify.settings": "设置",
+  "capture": "截取带标注的屏幕",
+  "settings.saveShots": "标注截图",
+  "settings.captureFolder": "保存文件夹",
+  "settings.openFolder": "打开文件夹",
+  "notify.captured": "已保存并复制路径",
+  "notify.capturePermission": "需要屏幕录制权限",
+  "notify.exportFailed": "无法导出图片"
 }

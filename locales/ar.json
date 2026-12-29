@@ -139,5 +139,12 @@
   "settings.recordShortcut": "سجّل اختصارًا",
   "settings.recordingShortcut": "اضغط على المفاتيح…",
   "notify.zoomFailed": "تعذّر التقاط الشاشة المكبّرة",
-  "notify.settings": "الإعدادات"
+  "notify.settings": "الإعدادات",
+  "capture": "التقاط الشاشة مع الرسم",
+  "settings.saveShots": "الشاشات المرسومة",
+  "settings.captureFolder": "مجلد الحفظ",
+  "settings.openFolder": "فتح المجلد",
+  "notify.captured": "تم الحفظ ونسخ المسار",
+  "notify.capturePermission": "يلزم إذن تسجيل الشاشة",
+  "notify.exportFailed": "تعذّر حفظ الصورة"
 }

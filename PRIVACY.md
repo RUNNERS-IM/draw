@@ -12,7 +12,7 @@ Only error reports when Draw runs into an error (below), and your account detail
 
 Your settings (tools, colors, shortcuts, toolbar position) are saved in Draw's own settings file on your computer. What you draw is kept only in memory and is gone when you quit Draw.
 
-Draw captures the screen when you use screen zoom. On macOS, screen zoom requires Screen Recording permission. Draw does not ask for Accessibility permission.
+Draw captures the screen when you use screen zoom or save an annotated screen. Screenshots and their window details stay in the local folder you see in settings. Draw never uploads them. On macOS, screen zoom requires Screen Recording permission. Draw does not ask for Accessibility permission.
 
 ## Error reports
 
@@ -52,7 +52,7 @@ Draw 가 오류를 만났을 때 보내는 오류 보고(아래)와, RUNNERS 계
 
 설정(도구 · 색 · 단축키 · 막대 위치)은 컴퓨터 안 Draw 설정 파일에 저장합니다. 그린 그림은 메모리에만 두며 Draw 를 끄면 사라집니다.
 
-Draw 는 확대할 때 화면을 찍습니다. macOS 에서 확대를 쓰려면 화면 기록 권한이 필요합니다. Draw 는 손쉬운 사용 권한을 요청하지 않습니다.
+Draw 는 확대하거나 그린 화면을 찍을 때 화면을 캡처합니다. 사진과 창 정보는 설정에 표시된 이 맥의 폴더에만 저장하고 외부로 보내지 않습니다. macOS 에서 확대를 쓰려면 화면 기록 권한이 필요합니다. Draw 는 손쉬운 사용 권한을 요청하지 않습니다.
 
 ## 오류 보고
 

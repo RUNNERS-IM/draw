@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Rekam pintasan",
   "settings.recordingShortcut": "Tekan tombol…",
   "notify.zoomFailed": "Gagal menangkap layar zoom",
-  "notify.settings": "Pengaturan"
+  "notify.settings": "Pengaturan",
+  "capture": "Tangkap layar dengan gambar",
+  "settings.saveShots": "Tangkapan layar",
+  "settings.captureFolder": "Folder penyimpanan",
+  "settings.openFolder": "Buka folder",
+  "notify.captured": "Gambar disimpan dan jalur disalin",
+  "notify.capturePermission": "Perlu izin perekaman layar",
+  "notify.exportFailed": "Gagal menyimpan gambar"
 }

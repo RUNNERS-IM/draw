@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Tallenna pikanäppäin",
   "settings.recordingShortcut": "Paina näppäimiä…",
   "notify.zoomFailed": "Zoomauskuvan ottaminen epäonnistui",
-  "notify.settings": "Asetukset"
+  "notify.settings": "Asetukset",
+  "capture": "Kaappaa näyttö piirroksineen",
+  "settings.saveShots": "Kuvakaappaukset",
+  "settings.captureFolder": "Tallennuskansio",
+  "settings.openFolder": "Avaa kansio",
+  "notify.captured": "Kuva tallennettu ja polku kopioitu",
+  "notify.capturePermission": "Näytön tallennuslupa tarvitaan",
+  "notify.exportFailed": "Kuvan tallentaminen epäonnistui"
 }

@@ -139,5 +139,12 @@
   "settings.recordShortcut": "शॉर्टकट रिकॉर्ड करें",
   "settings.recordingShortcut": "कुंजियाँ दबाएँ…",
   "notify.zoomFailed": "ज़ूम कैप्चर नहीं हो सका",
-  "notify.settings": "सेटिंग्स"
+  "notify.settings": "सेटिंग्स",
+  "capture": "चित्र सहित स्क्रीन कैप्चर करें",
+  "settings.saveShots": "स्क्रीन चित्र",
+  "settings.captureFolder": "सेव फ़ोल्डर",
+  "settings.openFolder": "फ़ोल्डर खोलें",
+  "notify.captured": "चित्र सहेजा और पथ कॉपी किया",
+  "notify.capturePermission": "स्क्रीन रिकॉर्डिंग की अनुमति चाहिए",
+  "notify.exportFailed": "चित्र सहेजा नहीं जा सका"
 }

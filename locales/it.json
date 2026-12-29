@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Registra scorciatoia",
   "settings.recordingShortcut": "Premi i tasti…",
   "notify.zoomFailed": "Acquisizione dello zoom non riuscita",
-  "notify.settings": "Impostazioni"
+  "notify.settings": "Impostazioni",
+  "capture": "Cattura schermo annotato",
+  "settings.saveShots": "Schermate",
+  "settings.captureFolder": "Cartella di salvataggio",
+  "settings.openFolder": "Apri cartella",
+  "notify.captured": "Immagine salvata e percorso copiato",
+  "notify.capturePermission": "Serve il permesso di registrare lo schermo",
+  "notify.exportFailed": "Esportazione dell’immagine non riuscita"
 }

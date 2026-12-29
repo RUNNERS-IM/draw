@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Enregistrer un raccourci",
   "settings.recordingShortcut": "Appuyez sur les touches…",
   "notify.zoomFailed": "Échec de la capture du zoom",
-  "notify.settings": "Réglages"
+  "notify.settings": "Réglages",
+  "capture": "Capturer l’écran annoté",
+  "settings.saveShots": "Captures",
+  "settings.captureFolder": "Dossier de destination",
+  "settings.openFolder": "Ouvrir le dossier",
+  "notify.captured": "Capture enregistrée et chemin copié",
+  "notify.capturePermission": "Autorisez l’enregistrement de l’écran",
+  "notify.exportFailed": "Échec de l’export de l’image"
 }

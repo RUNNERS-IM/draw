@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Record shortcut",
   "settings.recordingShortcut": "Recording…",
   "notify.zoomFailed": "Zoom capture failed",
-  "notify.settings": "Settings"
+  "notify.settings": "Settings",
+  "capture": "Capture annotated screen",
+  "settings.saveShots": "Annotated screens",
+  "settings.captureFolder": "Save folder",
+  "settings.openFolder": "Open folder",
+  "notify.captured": "Saved and copied the path",
+  "notify.capturePermission": "Screen Recording permission required",
+  "notify.exportFailed": "Image export failed"
 }

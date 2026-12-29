@@ -65,6 +65,7 @@ const api = {
   },
 
   // 정보 탭(kit RunnersAbout)이 쓰는 값.
+  openCaptureFolder: () => ipcRenderer.invoke('open_capture_folder'),
   getVersion: (): Promise<string> => ipcRenderer.invoke('get_app_version'),
   openExternal: (url: string) => ipcRenderer.invoke('open_external', url),
   // 이미 열린 설정 창에 다른 탭을 열라고 할 때(예: 앱 메뉴의 「Draw 정보」).

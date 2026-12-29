@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Kurzbefehl aufnehmen",
   "settings.recordingShortcut": "Tasten drücken…",
   "notify.zoomFailed": "Zoom-Aufnahme fehlgeschlagen",
-  "notify.settings": "Einstellungen"
+  "notify.settings": "Einstellungen",
+  "capture": "Bildschirm mit Zeichnung aufnehmen",
+  "settings.saveShots": "Aufnahmen",
+  "settings.captureFolder": "Speicherordner",
+  "settings.openFolder": "Ordner öffnen",
+  "notify.captured": "Gespeichert und Pfad kopiert",
+  "notify.capturePermission": "Bildschirmaufnahme erlauben",
+  "notify.exportFailed": "Bild konnte nicht gespeichert werden"
 }

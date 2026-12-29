@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Ghi phím tắt",
   "settings.recordingShortcut": "Nhấn phím…",
   "notify.zoomFailed": "Không chụp được màn hình phóng to",
-  "notify.settings": "Cài đặt"
+  "notify.settings": "Cài đặt",
+  "capture": "Chụp màn hình có hình vẽ",
+  "settings.saveShots": "Ảnh màn hình",
+  "settings.captureFolder": "Thư mục lưu",
+  "settings.openFolder": "Mở thư mục",
+  "notify.captured": "Đã lưu và sao chép đường dẫn",
+  "notify.capturePermission": "Cần quyền ghi màn hình",
+  "notify.exportFailed": "Không lưu được hình ảnh"
 }

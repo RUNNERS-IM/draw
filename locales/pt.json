@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Gravar atalho",
   "settings.recordingShortcut": "Pressione as teclas…",
   "notify.zoomFailed": "Falha ao capturar o zoom",
-  "notify.settings": "Configurações"
+  "notify.settings": "Configurações",
+  "capture": "Capturar tela com desenho",
+  "settings.saveShots": "Capturas de tela",
+  "settings.captureFolder": "Pasta de destino",
+  "settings.openFolder": "Abrir pasta",
+  "notify.captured": "Imagem salva e caminho copiado",
+  "notify.capturePermission": "É preciso autorizar a gravação da tela",
+  "notify.exportFailed": "Falha ao exportar a imagem"
 }

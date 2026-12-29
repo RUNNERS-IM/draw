@@ -139,5 +139,12 @@
   "settings.recordShortcut": "設定快速鍵",
   "settings.recordingShortcut": "請按下按鍵…",
   "notify.zoomFailed": "無法擷取放大畫面",
-  "notify.settings": "設定"
+  "notify.settings": "設定",
+  "capture": "擷取含標註的畫面",
+  "settings.saveShots": "標註截圖",
+  "settings.captureFolder": "儲存資料夾",
+  "settings.openFolder": "開啟資料夾",
+  "notify.captured": "已儲存並複製路徑",
+  "notify.capturePermission": "需要螢幕錄製權限",
+  "notify.exportFailed": "無法匯出圖片"
 }

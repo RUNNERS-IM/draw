@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Nagraj skrót",
   "settings.recordingShortcut": "Naciśnij klawisze…",
   "notify.zoomFailed": "Nie udało się przechwycić powiększenia",
-  "notify.settings": "Ustawienia"
+  "notify.settings": "Ustawienia",
+  "capture": "Zrób zrzut z rysunkiem",
+  "settings.saveShots": "Zrzuty ekranu",
+  "settings.captureFolder": "Folder zapisu",
+  "settings.openFolder": "Otwórz folder",
+  "notify.captured": "Zapisano i skopiowano ścieżkę",
+  "notify.capturePermission": "Wymagana zgoda na nagrywanie ekranu",
+  "notify.exportFailed": "Nie udało się zapisać obrazu"
 }

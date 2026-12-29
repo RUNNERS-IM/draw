@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Kısayol kaydet",
   "settings.recordingShortcut": "Tuşlara basın…",
   "notify.zoomFailed": "Yakınlaştırma görüntüsü alınamadı",
-  "notify.settings": "Ayarlar"
+  "notify.settings": "Ayarlar",
+  "capture": "Çizimli ekranı yakala",
+  "settings.saveShots": "Ekran görüntüleri",
+  "settings.captureFolder": "Kayıt klasörü",
+  "settings.openFolder": "Klasörü aç",
+  "notify.captured": "Kaydedildi ve yol kopyalandı",
+  "notify.capturePermission": "Ekran kaydı izni gerekli",
+  "notify.exportFailed": "Görüntü dışa aktarılamadı"
 }

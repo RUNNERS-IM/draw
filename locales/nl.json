@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Sneltoets opnemen",
   "settings.recordingShortcut": "Druk op de toetsen…",
   "notify.zoomFailed": "Zoomopname mislukt",
-  "notify.settings": "Instellingen"
+  "notify.settings": "Instellingen",
+  "capture": "Scherm met tekening vastleggen",
+  "settings.saveShots": "Schermafbeeldingen",
+  "settings.captureFolder": "Opslagmap",
+  "settings.openFolder": "Map openen",
+  "notify.captured": "Opgeslagen en pad gekopieerd",
+  "notify.capturePermission": "Schermopname vereist toestemming",
+  "notify.exportFailed": "Afbeelding exporteren mislukt"
 }
