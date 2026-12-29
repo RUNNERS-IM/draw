@@ -4,4 +4,4 @@
 
 ## English
 
-- Capture drawing: use the camera button on the toolbar, "Capture drawing" in the menu, or ⌘⇧S while drawing to capture the screen with your drawing. The picture and a note naming the app are saved to a folder on this Mac (open it from Settings › General), and the picture's path is copied. Nothing is sent anywhere.
+- Capture annotated screen: use the camera button on the toolbar, "Capture annotated screen" in the menu, or ⌘⇧S while drawing to capture the screen with your drawing. The picture and a note naming the app are saved to a folder on this Mac (open it from Settings › General), and the picture's path is copied. Nothing is sent anywhere.
