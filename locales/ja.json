@@ -139,5 +139,12 @@
   "settings.recordShortcut": "ショートカットを設定",
   "settings.recordingShortcut": "キーを押してください…",
   "notify.zoomFailed": "拡大画面を取得できませんでした",
-  "notify.settings": "設定"
+  "notify.settings": "設定",
+  "capture": "描き込み画面を撮影",
+  "settings.saveShots": "描き込み画面",
+  "settings.captureFolder": "保存先",
+  "settings.openFolder": "フォルダを開く",
+  "notify.captured": "保存してパスをコピーしました",
+  "notify.capturePermission": "画面収録の許可が必要です",
+  "notify.exportFailed": "画像を保存できませんでした"
 }

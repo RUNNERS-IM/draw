@@ -1,3 +1,4 @@
+import { Camera } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { Callback, ColorOption } from '../types'
 import { useEffect, useState, useCallback, useRef } from 'react'
@@ -538,6 +539,11 @@ const ToolBar = ({
                       {renderToolShortcutHint('clearDesk', 'mainPanel')}
                     </div>
                   )}
+                </li>
+                <li onClick={() => window.electronAPI.capture()}>
+                  <button tabIndex={-1} title={t('capture')}>
+                    <Camera size={20} strokeWidth={1.6} />
+                  </button>
                 </li>
               </ul>
             </div>

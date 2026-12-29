@@ -139,5 +139,12 @@
   "settings.recordShortcut": "단축키 정하기",
   "settings.recordingShortcut": "키를 누르세요…",
   "notify.zoomFailed": "확대 화면을 찍지 못했습니다",
-  "notify.settings": "설정"
+  "notify.settings": "설정",
+  "capture": "그린 화면 찍기",
+  "settings.saveShots": "그린 화면",
+  "settings.captureFolder": "저장 폴더",
+  "settings.openFolder": "폴더 열기",
+  "notify.captured": "저장하고 경로를 복사했습니다",
+  "notify.capturePermission": "화면 기록 권한이 필요합니다",
+  "notify.exportFailed": "그림을 저장하지 못했습니다"
 }

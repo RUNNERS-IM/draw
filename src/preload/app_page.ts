@@ -33,6 +33,7 @@ const api = {
   invokeCloseApp: () => ipcRenderer.invoke('close_app'),
   invokePointerMode: () => ipcRenderer.invoke('enable_pointer_mode'),
   invokeOpenSettings: () => ipcRenderer.invoke('open_settings'),
+  capture: () => ipcRenderer.invoke('capture'),
   invokeRequestZoomStart: () => ipcRenderer.invoke('request_zoom_start'),
   invokeCaptureZoomImage: () => ipcRenderer.invoke('capture_zoom_image'),
   invokeRejectZoomStart: () => ipcRenderer.invoke('reject_zoom_start'),

@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Записать сочетание",
   "settings.recordingShortcut": "Нажмите клавиши…",
   "notify.zoomFailed": "Не удалось снять увеличенный экран",
-  "notify.settings": "Настройки"
+  "notify.settings": "Настройки",
+  "capture": "Снять экран с рисунком",
+  "settings.saveShots": "Снимки экрана",
+  "settings.captureFolder": "Папка сохранения",
+  "settings.openFolder": "Открыть папку",
+  "notify.captured": "Снимок сохранён, путь скопирован",
+  "notify.capturePermission": "Разрешите запись экрана",
+  "notify.exportFailed": "Не удалось сохранить изображение"
 }

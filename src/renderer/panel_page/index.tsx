@@ -2,7 +2,16 @@ import '../errorReport'
 import type { ComponentType } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Pencil, MousePointer2, PanelLeft, Trash2, Settings, CircleHelp, Power } from 'lucide-react'
+import {
+  Pencil,
+  MousePointer2,
+  PanelLeft,
+  Trash2,
+  Camera,
+  Settings,
+  CircleHelp,
+  Power
+} from 'lucide-react'
 import { MenuHead, MenuItem } from '../../runners-account/runners-menu'
 import { useTranslation } from 'react-i18next'
 import './panel.css'
@@ -63,6 +72,12 @@ const Panel = () => {
         label={t('panel.clear')}
         trailing={state.keys.clear}
         onSelect={run('clear')}
+      />
+      <MenuItem
+        icon={icon(Camera)}
+        label={t('capture')}
+        trailing={state.keys.capture}
+        onSelect={run('capture')}
       />
       <div className="panel-gap" />
       <MenuItem

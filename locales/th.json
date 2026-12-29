@@ -139,5 +139,12 @@
   "settings.recordShortcut": "บันทึกปุ่มลัด",
   "settings.recordingShortcut": "กดแป้น…",
   "notify.zoomFailed": "จับภาพหน้าจอที่ซูมไม่สำเร็จ",
-  "notify.settings": "การตั้งค่า"
+  "notify.settings": "การตั้งค่า",
+  "capture": "จับภาพหน้าจอพร้อมภาพวาด",
+  "settings.saveShots": "ภาพหน้าจอ",
+  "settings.captureFolder": "โฟลเดอร์บันทึก",
+  "settings.openFolder": "เปิดโฟลเดอร์",
+  "notify.captured": "บันทึกและคัดลอกเส้นทางแล้ว",
+  "notify.capturePermission": "ต้องอนุญาตให้บันทึกหน้าจอ",
+  "notify.exportFailed": "บันทึกภาพไม่สำเร็จ"
 }

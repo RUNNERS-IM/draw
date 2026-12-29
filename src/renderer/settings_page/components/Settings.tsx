@@ -190,6 +190,10 @@ const Settings = (config: any) => {
     accelerator: config.key_binding_clear_desk,
     init: config.key_binding_clear_desk_default
   })
+  const [capture, setCapture] = useState({
+    accelerator: config.key_binding_capture,
+    init: config.key_binding_capture_default
+  })
 
   const [mainColor, setMainColor] = useState(config.swap_colors_indexes[0])
   const [secondaryColor, setSecondaryColor] = useState(config.swap_colors_indexes[1])
@@ -259,6 +263,9 @@ const Settings = (config: any) => {
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator })
         break
+      case 'key_binding_capture':
+        setCapture({ ...capture, accelerator })
+        break
     }
   }
 
@@ -284,6 +291,9 @@ const Settings = (config: any) => {
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator: clearDesk.init })
         break
+      case 'key_binding_capture':
+        setCapture({ ...capture, accelerator: capture.init })
+        break
     }
   }
 
@@ -305,6 +315,9 @@ const Settings = (config: any) => {
         break
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator: '[NULL]' })
+        break
+      case 'key_binding_capture':
+        setCapture({ ...capture, accelerator: '[NULL]' })
         break
     }
   }
@@ -521,6 +534,14 @@ const Settings = (config: any) => {
                 onChange={(acc: any) => applyShortcut('key_binding_clear_desk', acc)}
                 onReset={() => resetShortcut('key_binding_clear_desk')}
                 onRemove={() => removeShortcut('key_binding_clear_desk')}
+              />
+              <ShortcutRow
+                title={t('capture')}
+                shortcut={capture}
+                onCheck={canRegisterShortcut}
+                onChange={(acc: any) => applyShortcut('key_binding_capture', acc)}
+                onReset={() => resetShortcut('key_binding_capture')}
+                onRemove={() => removeShortcut('key_binding_capture')}
               />
 
               <div className="settings-item">
@@ -794,6 +815,21 @@ const Settings = (config: any) => {
 
         {activeTab === 'general' && (
           <>
+            <Group title={t('settings.saveShots')}>
+              <div className="settings-item">
+                <div className="settings-item-info" style={{ minWidth: 0 }}>
+                  <div className="settings-item-title">{t('settings.captureFolder')}</div>
+                  <div dir="ltr" style={{ overflowWrap: 'anywhere' }}>
+                    {config.capture_folder}
+                  </div>
+                </div>
+                <div className="settings-item-control">
+                  <button className="button" onClick={() => window.electronAPI.openCaptureFolder()}>
+                    {t('settings.openFolder')}
+                  </button>
+                </div>
+              </div>
+            </Group>
             <Group title={t('settings.groupBehavior')}>
               <div className="settings-item">
                 <div className="settings-item-info">

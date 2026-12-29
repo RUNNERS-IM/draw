@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 // 시험판 전용(DRAW_TEST_BUILD): 키보드 · 마우스를 흉내 내지 않고, 앱의 처리 함수를 불러 상태를 띄워 창마다 그림을 저장한다.
 // 쓰는 법: RUNNERS_TEST_SHOTS=<폴더> [RUNNERS_TEST_LANG=ko,en] [RUNNERS_TEST_SCOPE=all] Draw 실행.
 // 켜고 끄기 · 파일 이름 · 밝은 · 어두운 화면 · shots.json 은 kit 의 공통 도우미(runners/test-shots.ts)가 맡고,
@@ -513,8 +514,7 @@ async function settingsScenes(pass: TestShotPass, app: any) {
   )
 
   // 메뉴 막대 아이콘 끄기: 스위치를 누르면 묻는 창이 뜨고, 확인을 누르면 메인이 아이콘을 없앤다.
-  const toggle =
-    "document.querySelectorAll('.settings-section')[0].querySelectorAll('.settings-item')[2].querySelector('.toggle')"
+  const toggle = "document.querySelectorAll('.settings-section .toggle')[2]"
   await page(`${toggle}.click()`)
   await wait(400)
   note(
@@ -792,6 +792,9 @@ async function popupScenes(pass: TestShotPass) {
     )}`
   )
   await shot(mainWindow, 'popups', '알림')
+  mainWindow.webContents.send('show_notification', { title: 'Draw', body: t('notify.captured') })
+  await wait(500)
+  await shot(mainWindow, 'popups', '그린화면-경로복사')
   // 알림은 5초 뒤 스스로 사라진다. 사라지기 전에 숨기면 다음 알림이 그려지지 않아, 다 사라진 뒤 숨긴다.
   for (let tries = 0; tries < 30; tries += 1) {
     if (

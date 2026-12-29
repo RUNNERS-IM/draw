@@ -1,6 +1,6 @@
 :root {
   --toolbar-thickness: 44px;
-  --toolbar-width--full: calc(6px + 10*34px + 2*9px + 6px);
+  --toolbar-width--full: calc(6px + 12*34px + 2*9px + 6px);
   --toolbar-width--mini: calc(6px + 34px + 6px);
   --toolbar-icon-height: 56px; // Matches toolbarIconSize.height
   --toolbar-switch-duration: 0.3s;
@@ -748,4 +748,10 @@
 // 힌트가 막대 밖 오른쪽으로 나가도록 잘림을 푼다. 다른 슬라이드로 넘어가는 칸은 힌트가 없을 때 잘린다.
 #toolbar.toolbar--vertical.toolbar--shortcut-hints-visible .toolbar__container {
   overflow: visible;
+}
+
+html[data-capturing] #toolbar,
+html[data-capturing] #figure-toolbar,
+html[data-capturing] #toast-block {
+  visibility: hidden !important;
 }

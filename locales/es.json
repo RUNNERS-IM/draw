@@ -139,5 +139,12 @@
   "settings.recordShortcut": "Grabar atajo",
   "settings.recordingShortcut": "Pulsa las teclas…",
   "notify.zoomFailed": "No se pudo capturar el zoom",
-  "notify.settings": "Ajustes"
+  "notify.settings": "Ajustes",
+  "capture": "Capturar pantalla con dibujos",
+  "settings.saveShots": "Capturas",
+  "settings.captureFolder": "Carpeta de destino",
+  "settings.openFolder": "Abrir carpeta",
+  "notify.captured": "Captura guardada y ruta copiada",
+  "notify.capturePermission": "Se requiere permiso para grabar la pantalla",
+  "notify.exportFailed": "No se pudo exportar la imagen"
 }

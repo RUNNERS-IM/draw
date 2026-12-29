@@ -210,6 +210,7 @@ const Application = (settings: any) => {
   const key_show_hide_toolbar = settings.key_binding_show_hide_toolbar
   const key_show_hide_whiteboard = settings.key_binding_show_hide_whiteboard
   const key_clear_desk = settings.key_binding_clear_desk
+  const key_capture = settings.key_binding_capture
   const key_binding_open_settings = settings.key_binding_open_settings
   const key_binding_start_zoom = settings.key_binding_start_zoom
 
@@ -420,6 +421,11 @@ const Application = (settings: any) => {
       if (eventMatches(event, key_clear_desk)) {
         event.preventDefault()
         handleReset()
+        return
+      }
+      if (eventMatches(event, key_capture)) {
+        event.preventDefault()
+        window.electronAPI.capture()
         return
       }
       if (eventMatches(event, key_binding_open_settings)) {

@@ -1,5 +1,6 @@
 // 오류 자동 수집은 다른 코드보다 먼저 켠다.
 import { flushErrorReport } from './errorReport'
+import { foregroundWindow, saveCapture } from './capture'
 import { createPresentation } from './presentation'
 import { pageUrl, preloadPath } from './pages'
 import {
@@ -13,6 +14,8 @@ import {
   ipcMain,
   nativeTheme,
   systemPreferences,
+  dialog,
+  clipboard,
   desktopCapturer,
   autoUpdater
 } from 'electron'
@@ -117,6 +120,11 @@ const throttleDelay = 250
 const updateStoreDelay = 300
 
 const schema = {
+  capture_folder: {
+    type: 'string',
+    default: path.join(app.getPath('home'), 'prompt-inbox', 'Draw')
+  },
+  key_binding_capture: { type: 'string', default: 'CmdOrCtrl+Shift+S' },
   show_whiteboard: {
     type: 'boolean',
     default: false
@@ -664,6 +672,7 @@ function getPanelState() {
     keys: {
       draw: normalizeKeyForPanel(store.get('key_binding_show_hide_app')),
       toolbar: normalizeKeyForPanel(store.get('key_binding_show_hide_toolbar')),
+      capture: normalizeKeyForPanel(store.get('key_binding_capture')),
       clear: normalizeKeyForPanel(store.get('key_binding_clear_desk')),
       settings: normalizeKeyForPanel(KEY_SETTINGS),
       quit: normalizeKeyForPanel(KEY_Q)
@@ -700,6 +709,7 @@ function sendPanelState() {
 const panelActions = {
   toggle_draw: () => toggleDrawOrPointerMode(),
   toggle_toolbar: () => toggleToolbar(),
+  capture: () => void capture(),
   clear: () => resetScreen(),
   settings: () => showSettingsWindow(),
   help: () => shell.openExternal(HELP_URL),
@@ -1241,6 +1251,7 @@ ipcMain.handle('get_settings', () => {
     key_binding_show_hide_whiteboard: normalizeAcceleratorForUI(
       store.get('key_binding_show_hide_whiteboard')
     ),
+    key_binding_capture: normalizeAcceleratorForUI(store.get('key_binding_capture')),
     key_binding_clear_desk: normalizeAcceleratorForUI(store.get('key_binding_clear_desk')),
     key_binding_open_settings: normalizeAcceleratorForUI(KEY_SETTINGS),
     key_binding_start_zoom: normalizeAcceleratorForUI(KEY_START_ZOOM)
@@ -1314,6 +1325,19 @@ ipcMain.handle('exit_zoom', () => {
   updateContextMenu()
 
   return null
+})
+
+ipcMain.handle('capture', capture)
+ipcMain.handle('open_capture_folder', async () => {
+  try {
+    const folder = store.get('capture_folder')
+    await fs.promises.mkdir(folder, { recursive: true })
+    if (await shell.openPath(folder)) {
+      throw new Error('폴더 열기 실패')
+    }
+  } catch {
+    dialog.showErrorBox('Draw', t('notify.exportFailed'))
+  }
 })
 
 ipcMain.handle('open_notification', (_event, info) => {
@@ -1391,7 +1415,10 @@ ipcMain.handle('get_configuration', () => {
       schema.key_binding_show_hide_whiteboard.default
     ),
 
+    key_binding_capture: normalizeAcceleratorForUI(store.get('key_binding_capture')),
     key_binding_clear_desk: normalizeAcceleratorForUI(store.get('key_binding_clear_desk')),
+    capture_folder: store.get('capture_folder'),
+    key_binding_capture_default: normalizeAcceleratorForUI(schema.key_binding_capture.default),
     key_binding_clear_desk_default: normalizeAcceleratorForUI(
       schema.key_binding_clear_desk.default
     ),
@@ -1426,6 +1453,7 @@ ipcMain.handle('can_register_shortcut', async (_event, value) => {
     store.get('key_binding_show_hide_app'),
     store.get('key_binding_show_hide_toolbar'),
     store.get('key_binding_show_hide_whiteboard'),
+    store.get('key_binding_capture'),
     store.get('key_binding_clear_desk'),
     KEY_START_ZOOM,
     store.get('key_binding_spotlight')
@@ -1937,6 +1965,62 @@ function quitApp() {
   })
 }
 
+let capturingDrawing = false
+async function capture() {
+  if (testShots || capturingDrawing || zoomModeStarting) {
+    return
+  }
+  capturingDrawing = true
+  const display = mainWindow.isVisible()
+    ? screen.getDisplayMatching(mainWindow.getBounds())
+    : getLockedMonitor() || getUnderCursorMonitor()
+  const restoreExtended = extendedToolbarWindow.isVisible()
+  const hidden = !mainWindow.isVisible()
+  try {
+    hidePanel()
+    if (restoreExtended) {
+      extendedToolbarWindow.hide()
+    }
+    await mainWindow.webContents.executeJavaScript(`new Promise(resolve=>{
+    document.documentElement.setAttribute('data-capturing','')
+    requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))
+  })`)
+    const info = await foregroundWindow()
+    const image = await captureDisplayImage(display)
+    const file = await saveCapture(store.get('capture_folder'), image, info)
+    clipboard.writeText(file)
+    sendNotification({ title: 'Draw', body: t('notify.captured') })
+  } catch {
+    const denied = isMac && systemPreferences.getMediaAccessStatus('screen') !== 'granted'
+    sendNotification({
+      title: 'Draw',
+      body: t(denied ? 'notify.capturePermission' : 'notify.exportFailed'),
+      button_label: denied ? t('notify.settings') : null,
+      button_action: denied ? 'open_security_preferences' : null
+    })
+  } finally {
+    if (hidden && !drawingMode && !mainWindow.isDestroyed()) {
+      mainWindow.setBounds(display.workArea)
+      setMainWindowClickThrough(true)
+      mainWindow.showInactive()
+      setTimeout(() => {
+        if (!drawingMode && !mainWindow.isDestroyed() && !capturingDrawing) {
+          mainWindow.hide()
+        }
+      }, 5500)
+    }
+    capturingDrawing = false
+    if (!mainWindow.isDestroyed()) {
+      await mainWindow.webContents
+        .executeJavaScript("document.documentElement.removeAttribute('data-capturing')")
+        .catch(() => {})
+    }
+    if (restoreExtended && !drawingMode && !extendedToolbarWindow.isDestroyed()) {
+      extendedToolbarWindow.showInactive()
+    }
+  }
+}
+
 async function captureDisplayImage(display: Electron.Display) {
   if (isMac) {
     const status = systemPreferences.getMediaAccessStatus('screen')
@@ -1978,6 +2062,9 @@ async function captureDisplayImage(display: Electron.Display) {
 
   const image = source.thumbnail
 
+  if (capturingDrawing && sources.length > 1 && String(source.display_id) !== String(display.id)) {
+    throw new Error('화면을 구별할 수 없습니다')
+  }
   if (!image || image.isEmpty()) {
     throw new Error('Could not capture the screen.')
   }
