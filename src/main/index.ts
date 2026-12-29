@@ -1,6 +1,6 @@
-import { foregroundWindow, saveCapture } from './capture'
 // 오류 자동 수집은 다른 코드보다 먼저 켠다.
 import { flushErrorReport } from './errorReport'
+import { foregroundWindow, saveCapture } from './capture'
 import { createPresentation } from './presentation'
 import { pageUrl, preloadPath } from './pages'
 import {
@@ -1676,7 +1676,6 @@ function registerGlobalShortcuts() {
   rawLog('REGISTER global shortcuts...')
 
   const keyApp = store.get('key_binding_show_hide_app')
-  safeRegisterGlobalShortcut(store.get('key_binding_capture'), () => void capture())
   safeRegisterGlobalShortcut(keyApp, toggleDrawOrPointerMode)
   safeRegisterGlobalShortcut(store.get('key_binding_spotlight'), presentation.toggleSpotlight)
 }
