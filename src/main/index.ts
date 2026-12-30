@@ -1,5 +1,6 @@
 // 오류 자동 수집은 다른 코드보다 먼저 켠다.
 import { flushErrorReport } from './errorReport'
+import { beginSharing, shareTarget } from './capture-session'
 import { foregroundWindow, saveCapture } from './capture'
 import { createPresentation } from './presentation'
 import { pageUrl, preloadPath } from './pages'
@@ -1025,6 +1026,10 @@ app.whenReady().then(() => {
     startAsHiddenCheck()
     applyLaunchOnLoginDefault()
     startAccount()
+    store.onDidChange(
+      'capture_folder',
+      beginSharing(() => store.get('capture_folder'))
+    )
     logDisplays()
   })
   if (testShots && !videoShots && allowsShotAccount(process.env.DRAW_API_URL)) {
@@ -1987,7 +1992,15 @@ async function capture() {
   })`)
     const info = await foregroundWindow()
     const image = await captureDisplayImage(display)
+    const target = shareTarget()
     const file = await saveCapture(store.get('capture_folder'), image, info)
+    if (target && target === shareTarget()) {
+      try {
+        target.add(file)
+      } catch {
+        console.warn('그린 화면 나누기 등록 실패')
+      }
+    }
     clipboard.writeText(file)
     sendNotification({ title: 'Draw', body: t('notify.captured') })
   } catch {

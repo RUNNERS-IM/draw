@@ -30,7 +30,10 @@ export default defineConfig({
     build: {
       rollupOptions: {
         input: Object.fromEntries(
-          pages.map((page) => [page, resolve(__dirname, `src/preload/${page}.ts`)])
+          [...pages, 'capture-peer'].map((page) => [
+            page,
+            resolve(__dirname, `src/preload/${page}.ts`)
+          ])
         )
       }
     }
