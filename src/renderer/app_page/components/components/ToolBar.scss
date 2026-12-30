@@ -224,9 +224,10 @@
           }
         }
 
+        // 묶음 사이는 줄 없이 여백으로만 나눈다(2026-12-21 구분선 쓰지 않음).
         &.cross-line {
           border: none;
-          background-color: var(--toolbar-border-color);
+          background-color: transparent;
           padding: 0;
           cursor: default;
         }
@@ -695,7 +696,7 @@
           width: 24px;
           height: 1px;
           margin: 4px 0;
-          background-color: var(--toolbar-border-color);
+          background-color: transparent;
         }
 
         .toolbar__shortcut-hint {
