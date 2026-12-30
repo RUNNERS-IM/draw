@@ -224,9 +224,10 @@
           }
         }
 
+        // 묶음 사이는 줄 없이 여백으로만 나눈다(2026-12-21 구분선 쓰지 않음).
         &.cross-line {
           border: none;
-          background-color: var(--toolbar-border-color);
+          background-color: transparent;
           padding: 0;
           cursor: default;
         }
@@ -695,7 +696,7 @@
           width: 24px;
           height: 1px;
           margin: 4px 0;
-          background-color: var(--toolbar-border-color);
+          background-color: transparent;
         }
 
         .toolbar__shortcut-hint {
@@ -754,4 +755,103 @@ html[data-capturing] #toolbar,
 html[data-capturing] #figure-toolbar,
 html[data-capturing] #toast-block {
   visibility: hidden !important;
+}
+
+// 색 판: 색 동그라미 옆(가로 막대면 아래 · 위)에 뜨는 작은 판. 막대는 그대로 두어 지금 도구가 계속 보인다.
+#toolbar .toolbar__color-pop {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 12px;
+  color: var(--toolbar-icon-color);
+  background-color: var(--toolbar-background-color);
+  box-shadow:
+    0 0 0 0.5px var(--toolbar-border-color),
+    0 6px 24px rgba(0, 0, 0, 0.28);
+  animation: toolbarColorPopIn 120ms ease-out;
+
+  .toolbar__items {
+    display: grid;
+    grid-template-columns: repeat(2, 34px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+
+      &:hover {
+        background-color: var(--toolbar-hover-color);
+      }
+
+      // 고른 색은 파란 네모 대신 동그라미 둘레 고리로, 고리와 색 사이에 막대 바탕색 틈을 둔다.
+      &.active .toolbar__color-picker {
+        box-shadow:
+          0 0 0 2px var(--toolbar-background-color),
+          0 0 0 4px var(--r-active);
+      }
+
+      .toolbar__shortcut-hint {
+        pointer-events: none;
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        min-width: 12px;
+        height: 12px;
+        padding: 0 2px;
+        box-sizing: border-box;
+        border-radius: 3px;
+        font-size: 9px;
+        line-height: 12px;
+        text-align: center;
+        color: var(--toolbar-icon-color);
+        background-color: var(--toolbar-background-color);
+        border: 0.5px solid var(--toolbar-border-color);
+        opacity: 0;
+        transition: opacity 120ms;
+      }
+    }
+  }
+
+  .toolbar__color-picker {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--toolbar-swatch-ring);
+    border-radius: 50%;
+    cursor: pointer;
+
+    &.color-rainbow {
+      background-image: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+    }
+  }
+}
+
+#toolbar.toolbar--shortcut-hints-visible .toolbar__color-pop .toolbar__shortcut-hint {
+  opacity: 1;
+}
+
+// 판이 열린 동안 막대의 색 동그라미 칸을 옅게 칠해 어디서 열렸는지 보이게 한다.
+#toolbar .toolbar__items li.toolbar__color-item--open {
+  background-color: var(--toolbar-hover-color);
+}
+
+@keyframes toolbarColorPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
