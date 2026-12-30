@@ -92,7 +92,6 @@ body {
   justify-content: center;
   gap: 2px;
   padding: 6px 12px 7px;
-  border-bottom: var(--rw-border) solid var(--rw-separator);
   -webkit-app-region: drag;
 }
 
@@ -263,11 +262,6 @@ body {
     gap: var(--rw-row-gap);
     min-height: var(--rw-button-height);
     padding: var(--rw-row-pad-y) 0;
-    border-bottom: var(--rw-border) solid var(--rw-separator);
-
-    &:last-child {
-      border-bottom: none;
-    }
 
     .settings-item-info {
       flex: 1;
@@ -470,9 +464,12 @@ body {
         }
       }
 
+      // 단축키가 두 글자든 세 글자든 지우기(x) 단추가 같은 세로줄에 오게 칸 폭을 맞춘다.
       .shortcut-recorder {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
+        min-width: 92px;
 
         .record-block {
           cursor: default;
@@ -497,9 +494,14 @@ body {
             }
           }
 
+          // 단축키가 없을 때도 누를 수 있는 칸으로 보이게 단추 모양으로 둔다.
           .placeholder {
-            padding: 5px;
+            padding: 3px 8px;
             font-size: var(--rw-font-small);
+            color: var(--rw-text);
+            border: 1px solid var(--r-border);
+            background-color: var(--rw-control-bg);
+            border-radius: var(--rw-small-radius);
           }
 
           .hotkey-pill {

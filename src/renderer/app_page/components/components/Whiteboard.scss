@@ -213,7 +213,6 @@
         font-size: 14px;
         font-weight: 600;
         line-height: 28px;
-        border-bottom: 1px solid var(--gray-400);
         // 톱니 단추(.whiteboard-toggle)가 언어와 상관없이 오른쪽 위에 떠 있어서, 그 자리만큼 오른쪽을 비운다.
         padding: 0 44px 10px 12px;
       }
@@ -230,10 +229,8 @@
 
         .whiteboard-sidebar__section {
           padding: 16px 0;
-          border-bottom: 1px solid var(--gray-400);
 
           &:last-child {
-            border-bottom: 0;
             padding-bottom: 0;
           }
 
