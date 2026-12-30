@@ -142,6 +142,13 @@ const ToolBar = ({
   )
 
   const toolbarRef = useRef<any>(undefined)
+  // 색 판: 막대를 색 막대로 바꾸지 않고, 색 동그라미 옆에 작은 판으로 띄운다(지금 도구가 계속 보이게).
+  const colorItemRef = useRef<HTMLLIElement | null>(null)
+  const colorPopRef = useRef<HTMLDivElement | null>(null)
+  const isColorPopOpen = toolbarSlide === 'color-slide'
+  const [colorPopPlace, setColorPopPlace] = useState<{ x: number; y: number; side: string } | null>(
+    null
+  )
   const shortcutHintTimerRef = useRef<any>(null)
   const positionCommitTimeoutRef = useRef<any>(null)
 
@@ -393,6 +400,67 @@ const ToolBar = ({
     hideShortcutHints()
   }, [hideShortcutHints, isCollapsed, shortcutHintsDisabled])
 
+  useEffect(() => {
+    if (!isColorPopOpen) {
+      setColorPopPlace(null)
+      return
+    }
+
+    const item = colorItemRef.current
+    const bar = toolbarRef.current
+    if (!item || !bar) {
+      return
+    }
+
+    const gap = 8
+    const popWidth = 2 * 34 + 2 * 6
+    const popHeight = Math.ceil(colorList.length / 2) * 34 + 2 * 6
+    const itemRect = item.getBoundingClientRect()
+    const barRect = bar.getBoundingClientRect()
+
+    if (orientation === 'vertical') {
+      const toLeft = barRect.right + gap + popWidth > window.innerWidth
+      const top = Math.min(
+        Math.max(itemRect.top + itemRect.height / 2 - popHeight / 2, 4),
+        window.innerHeight - popHeight - 4
+      )
+      setColorPopPlace({
+        x: toLeft ? -gap - popWidth : barRect.width + gap,
+        y: top - barRect.top,
+        side: toLeft ? 'left' : 'right'
+      })
+    } else {
+      const above = barRect.bottom + gap + popHeight > window.innerHeight
+      const left = Math.min(
+        Math.max(itemRect.left + itemRect.width / 2 - popWidth / 2, 4),
+        window.innerWidth - popWidth - 4
+      )
+      setColorPopPlace({
+        x: left - barRect.left,
+        y: above ? -gap - popHeight : barRect.height + gap,
+        side: above ? 'top' : 'bottom'
+      })
+    }
+  }, [isColorPopOpen, orientation, visiblePosition.x, visiblePosition.y, colorList.length])
+
+  useEffect(() => {
+    if (!isColorPopOpen) {
+      return
+    }
+
+    // 판 밖을 누르면 색을 바꾸지 않고 닫는다. Esc 와 숫자 키는 Application 의 color-slide 처리가 맡는다.
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (colorPopRef.current?.contains(target) || colorItemRef.current?.contains(target)) {
+        return
+      }
+      setToolbarSlide('main-slide')
+    }
+
+    window.addEventListener('pointerdown', handlePointerDown, true)
+    return () => window.removeEventListener('pointerdown', handlePointerDown, true)
+  }, [isColorPopOpen, setToolbarSlide])
+
   const pickTool = (tool: string) => {
     handleChangeTool(tool)
     setToolbarSlide('main-slide')
@@ -448,7 +516,7 @@ const ToolBar = ({
       className={`
         toolbar--${orientation}
         ${isReversed ? 'toolbar--reversed' : ''}
-        ${toolbarSlide}
+        ${isColorPopOpen ? 'main-slide toolbar--color-open' : toolbarSlide}
         ${isCollapsed ? 'toolbar--collapsed' : ''}
         ${areShortcutHintsVisible ? 'toolbar--shortcut-hints-visible' : ''}
       `}
@@ -504,7 +572,14 @@ const ToolBar = ({
                   </li>
                 ))}
                 <li className="cross-line" />
-                <li onClick={() => !isColorControlDisabled && setToolbarSlide('color-slide')}>
+                <li
+                  ref={colorItemRef}
+                  className={isColorPopOpen ? 'toolbar__color-item--open' : undefined}
+                  onClick={() =>
+                    !isColorControlDisabled &&
+                    setToolbarSlide(isColorPopOpen ? 'main-slide' : 'color-slide')
+                  }
+                >
                   <button
                     tabIndex={-1}
                     className={`toolbar__color-picker ${activeColor.isRainbow ? 'color-rainbow' : ''} color_tool_${activeTool}`}
@@ -657,30 +732,6 @@ const ToolBar = ({
               </ul>
             </div>
 
-            <div className="side-view-body color-group">
-              <ul className="toolbar__items">
-                {colorList.map((color: ColorOption, index: number) => {
-                  const shortcut = String(index + 1)
-
-                  return (
-                    <li
-                      key={index}
-                      className={activeColorIndex === index ? 'active' : undefined}
-                      onClick={() => onChangeColor(index)}
-                    >
-                      <button
-                        tabIndex={-1}
-                        className={`toolbar__color-picker ${color.isRainbow ? 'color-rainbow' : ''}`}
-                        style={{ backgroundColor: color.color }}
-                        title={renderShortcutTitle(color.title, shortcut)}
-                      />
-                      <div className="toolbar__shortcut-hint">{shortcut}</div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-
             <div className="side-view-body width-group">
               <ul className="toolbar__items">
                 {widthList.map((width, index) => {
@@ -727,6 +778,36 @@ const ToolBar = ({
           </div>
         </div>
       </div>
+
+      {isColorPopOpen && colorPopPlace && (
+        <div
+          ref={colorPopRef}
+          className={`toolbar__color-pop toolbar__color-pop--${colorPopPlace.side}`}
+          style={{ left: colorPopPlace.x, top: colorPopPlace.y }}
+        >
+          <ul className="toolbar__items">
+            {colorList.map((color: ColorOption, index: number) => {
+              const shortcut = String(index + 1)
+
+              return (
+                <li
+                  key={index}
+                  className={activeColorIndex === index ? 'active' : undefined}
+                  onClick={() => onChangeColor(index)}
+                >
+                  <button
+                    tabIndex={-1}
+                    className={`toolbar__color-picker ${color.isRainbow ? 'color-rainbow' : ''}`}
+                    style={{ backgroundColor: color.color }}
+                    title={renderShortcutTitle(color.title, shortcut)}
+                  />
+                  <div className="toolbar__shortcut-hint">{shortcut}</div>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
 
       <div className="toolbar__slider" onClick={handleToggleCollapsed}>
         {isCollapsed !== isReversed ? <Icons.AngleRight /> : <Icons.AngleLeft />}
