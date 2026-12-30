@@ -27,11 +27,10 @@
 ## 설치
 
 ```sh
-brew tap runners-im/tap && brew trust runners-im/tap
-brew install --cask draw
+brew install runners-im/tap/draw
 ```
 
-또는 [Releases](https://github.com/RUNNERS-IM/draw/releases/latest) 에서 `draw-macos-arm64.dmg`(Apple 실리콘)나 `draw-macos-x64.dmg`(Intel)를 받습니다. Draw 는 GitHub 에서 새 판을 확인해 내려받고, 설치하기 전에 묻습니다.
+또는 [Releases](https://github.com/RUNNERS-IM/draw/releases/latest) 에서 `draw-macos-arm64.dmg`(Apple 실리콘)나 `draw-macos-x64.dmg`(Intel)를 받습니다. Draw 는 하루 한 번 GitHub 에서 새 판을 확인해 받아 둡니다. 맥을 10분 동안 쓰지 않을 때나 Draw 를 끌 때 저절로 설치하고, 설정에서 자동 업데이트를 끄면 설치하기 전에 묻습니다.
 
 ## 단축키
 

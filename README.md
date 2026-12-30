@@ -27,11 +27,10 @@
 ## Install
 
 ```sh
-brew tap runners-im/tap && brew trust runners-im/tap
-brew install --cask draw
+brew install runners-im/tap/draw
 ```
 
-Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Intel) from [Releases](https://github.com/RUNNERS-IM/draw/releases/latest). Draw checks GitHub for a new version, downloads it and asks before installing.
+Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Intel) from [Releases](https://github.com/RUNNERS-IM/draw/releases/latest). Draw checks GitHub for a new version once a day and downloads it. It installs it on its own after the Mac has been idle for 10 minutes or when you quit Draw. If you turn off automatic updates in Settings, it asks first.
 
 ## Shortcuts
 
