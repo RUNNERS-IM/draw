@@ -192,7 +192,9 @@ export class CaptureLibrary {
     if (!validId(id) || !Number.isFinite(deletedAt) || !this.alive()) {
       return
     }
-    if (Object.hasOwn(this.state.deleted, id)) { return }
+    if (Object.hasOwn(this.state.deleted, id)) {
+      return
+    }
     this.state.deleted[id] = deletedAt
     this.save()
     const e = this.state.files[id]
