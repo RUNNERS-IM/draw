@@ -1873,8 +1873,10 @@ function resetApp() {
   })
 }
 
+// 모두 지우기(막대 휴지통 · 단축키 · 메뉴)는 ⌘Z 로 되살릴 수 있게 그림판이 되돌리기 기록 한 칸으로 남긴다(2026-12-31 사용자 답 1A).
+// 숨길 때 저절로 지우기는 sendResetScreen 으로 기록까지 비운다.
 function resetScreen() {
-  withThrottle(sendResetScreen)
+  withThrottle(() => mainWindow.webContents.send('clear_desk'))
 }
 
 function sendResetScreen() {

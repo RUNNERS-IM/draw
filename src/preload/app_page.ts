@@ -53,6 +53,9 @@ const api = {
   onResetScreen: (callback: (...args: any[]) => any) => {
     ipcRenderer.on('reset_screen', () => callback())
   },
+  onClearDesk: (callback: (...args: any[]) => any) => {
+    ipcRenderer.on('clear_desk', () => callback())
+  },
   onSetPointerMode: (callback: (...args: any[]) => any) => {
     ipcRenderer.on('set_pointer_mode', (_event, on) => callback(on))
   },

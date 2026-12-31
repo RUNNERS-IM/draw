@@ -318,6 +318,7 @@ const Application = (settings: any) => {
 
   useEffect(() => {
     window.electronAPI.onResetScreen(handleReset)
+    window.electronAPI.onClearDesk(() => testActionRef.current.handleClearDesk())
     window.electronAPI.onSetPointerMode(setPointerMode)
     window.electronAPI.onToggleToolbar(handleToggleToolbar)
     window.electronAPI.onToggleWhiteboard(handleToggleWhiteboard)
@@ -420,7 +421,7 @@ const Application = (settings: any) => {
       }
       if (eventMatches(event, key_clear_desk)) {
         event.preventDefault()
-        handleReset()
+        handleClearDesk()
         return
       }
       if (eventMatches(event, key_capture)) {
@@ -1999,6 +2000,18 @@ const Application = (settings: any) => {
     setToastInfo(null)
   }
 
+  // 모두 지우기: 화면은 handleReset 처럼 비우되, 지운 그림을 되돌리기 기록 한 칸으로 남겨 ⌘Z 로 되살린다.
+  const handleClearDesk = () => {
+    const removed = allFigures
+    handleReset()
+    if (removed.length) {
+      setUndoStackFigures((prevUndoStack: any[]) => [
+        ...prevUndoStack,
+        { type: 'remove', figures: removed }
+      ])
+    }
+  }
+
   const handleToggleToolbar = () => {
     console.log('Main -> Renderer: Toggle Toolbar')
 
@@ -2301,7 +2314,7 @@ const Application = (settings: any) => {
           handleChangeColor={handleChangeColor}
           handleChangeWidth={handleChangeWidth}
           handleChangeTool={handleChangeTool}
-          handleClearDesk={handleReset}
+          handleClearDesk={handleClearDesk}
           handleUndo={handleUndo}
           handleEnablePointerMode={handleEnablePointerMode}
           handlePositionCommit={invokeCommitToolbarPosition}
@@ -2313,6 +2326,7 @@ const Application = (settings: any) => {
   )
 
   testActionRef.current = {
+    handleClearDesk,
     handleMouseDown,
     setActiveFigureInfo,
     handleChangeTool,
