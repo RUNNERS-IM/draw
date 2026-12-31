@@ -47,7 +47,7 @@ jobs:
   version:
     # 버전 올림 커밋이 다시 이 워크플로를 부르지 않게 막는다
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
-    runs-on: [self-hosted, studio]
+    runs-on: [self-hosted, m2-ultra-sun-1]
     outputs:
       version: ${{ steps.bump.outputs.version || steps.current.outputs.version }}
       sha: ${{ steps.bump.outputs.sha || github.sha }}
@@ -137,7 +137,7 @@ jobs:
       !cancelled() && needs.version.result == 'success' && needs.build.result == 'success' &&
       (needs.build-mac.result == 'success' || needs.build-mac-studio.result == 'success') &&
       (github.event_name == 'push' || inputs.publish)
-    runs-on: [self-hosted, studio]
+    runs-on: [self-hosted, m2-ultra-sun-1]
     permissions:
       contents: write
       id-token: write
