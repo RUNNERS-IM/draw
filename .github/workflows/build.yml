@@ -202,6 +202,18 @@ jobs:
             done
             spctl -a -t open --context context:primary-signature -v "$DMG"
           done
+          # 스테이플하면 DMG 크기 · 해시가 바뀐다. electron-builder 가 먼저 써 둔 latest-mac.yml 의 DMG 줄을 실제 파일에 맞춘다.
+          /usr/bin/ruby -rdate -ryaml -rdigest -e '
+            path = "dist.noindex/latest-mac.yml"
+            info = YAML.safe_load(File.read(path), permitted_classes: [Time, Date])
+            info.fetch("files").each do |entry|
+              next unless entry["url"].end_with?(".dmg")
+              dmg = File.join("dist.noindex", entry["url"])
+              entry["size"] = File.size(dmg)
+              entry["sha512"] = Digest::SHA512.file(dmg).base64digest
+            end
+            File.write(path, YAML.dump(info))
+          '
 
       - name: 윈도 업데이트 설치 파일 서명
         if: inputs.os == 'windows' && inputs.sign_windows_update
