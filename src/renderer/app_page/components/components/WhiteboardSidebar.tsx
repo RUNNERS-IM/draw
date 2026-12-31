@@ -2,27 +2,6 @@ import type { Callback } from '../types'
 import { useTranslation } from 'react-i18next'
 import { currentLocale } from '../../../../shared/i18n'
 
-const OPACITY_MIN = 0
-const OPACITY_MAX = 100
-const OPACITY_STEP = 5
-const SPACING_MIN = 20
-const SPACING_MAX = 120
-const SPACING_STEP = 5
-
-const createSliderMarks = (min: number, max: number, step: number) =>
-  Array.from({ length: (max - min) / step - 1 }, (_, index) => min + (index + 1) * step)
-const getSliderProgress = (value: any, min: number, max: number) => {
-  const numericValue = Number(value)
-  const clampedValue = Math.min(
-    max,
-    Math.max(min, Number.isFinite(numericValue) ? numericValue : min)
-  )
-
-  return ((clampedValue - min) / (max - min)) * 100
-}
-const OPACITY_MARKS = createSliderMarks(OPACITY_MIN, OPACITY_MAX, OPACITY_STEP)
-const SPACING_MARKS = createSliderMarks(SPACING_MIN, SPACING_MAX, SPACING_STEP)
-
 const WHITEBOARD_THEMES = [
   { name: 'white', title: 'whiteboard.themeWhite' },
   { name: 'cream', title: 'whiteboard.themeCream' },
@@ -33,35 +12,22 @@ const WHITEBOARD_THEMES = [
 const WHITEBOARD_STYLES = [
   { name: 'plain', title: 'whiteboard.stylePlain' },
   { name: 'dots', title: 'whiteboard.styleDots' },
-  { name: 'lines', title: 'whiteboard.styleLines' },
-  { name: 'grid', title: 'whiteboard.styleGrid' },
-  { name: 'polka', title: 'whiteboard.stylePolka' }
+  { name: 'grid', title: 'whiteboard.styleGrid' }
 ]
+export const WHITEBOARD_STYLE_NAMES = WHITEBOARD_STYLES.map((style) => style.name)
 
 const WhiteboardSidebar = ({
   theme,
-  opacity,
-  spacing,
   patternStyle,
   onChangeTheme,
-  onChangeOpacity,
-  onChangeSpacing,
-  onChangePatternStyle,
-  onClickResize
+  onChangePatternStyle
 }: {
   theme: string
-  opacity: number
-  spacing: number
   patternStyle: string
   onChangeTheme: Callback
-  onChangeOpacity: Callback
-  onChangeSpacing: Callback
   onChangePatternStyle: Callback
-  onClickResize: Callback
 }) => {
   const { t } = useTranslation()
-  const opacityProgress = getSliderProgress(opacity, OPACITY_MIN, OPACITY_MAX)
-  const spacingProgress = getSliderProgress(spacing, SPACING_MIN, SPACING_MAX)
 
   return (
     <div className="whiteboard-sidebar">
@@ -95,82 +61,6 @@ const WhiteboardSidebar = ({
 
           <div className="whiteboard-sidebar__section">
             <div className="whiteboard-sidebar__section-header">
-              <div className="whiteboard-sidebar__label">{t('whiteboard.opacity')}</div>
-              <div className="whiteboard-sidebar__value">{opacity}%</div>
-            </div>
-
-            <div className="whiteboard-sidebar__section-body">
-              <div
-                className="whiteboard-slider"
-                style={{ '--whiteboard-slider-progress': `${opacityProgress}%` }}
-              >
-                <input
-                  className="whiteboard-slider__input"
-                  type="range"
-                  min={OPACITY_MIN}
-                  max={OPACITY_MAX}
-                  step={OPACITY_STEP}
-                  value={opacity}
-                  aria-label={t('whiteboard.opacity')}
-                  onChange={(event) => onChangeOpacity(Number(event.target.value))}
-                />
-
-                <div className="whiteboard-slider__rail" />
-                <div className="whiteboard-slider__track" />
-
-                {OPACITY_MARKS.map((mark) => (
-                  <div
-                    key={mark}
-                    className={`whiteboard-slider__mark${mark <= opacityProgress ? ' active' : ''}`}
-                    style={{ left: `${mark}%` }}
-                  />
-                ))}
-
-                <div className="whiteboard-slider__thumb" />
-              </div>
-            </div>
-          </div>
-
-          <div className="whiteboard-sidebar__section">
-            <div className="whiteboard-sidebar__section-header">
-              <div className="whiteboard-sidebar__label">{t('whiteboard.spacing')}</div>
-              <div className="whiteboard-sidebar__value">{spacing}px</div>
-            </div>
-
-            <div className="whiteboard-sidebar__section-body">
-              <div
-                className="whiteboard-slider"
-                style={{ '--whiteboard-slider-progress': `${spacingProgress}%` }}
-              >
-                <input
-                  className="whiteboard-slider__input"
-                  type="range"
-                  min={SPACING_MIN}
-                  max={SPACING_MAX}
-                  step={SPACING_STEP}
-                  value={spacing}
-                  aria-label={t('whiteboard.spacing')}
-                  onChange={(event) => onChangeSpacing(Number(event.target.value))}
-                />
-
-                <div className="whiteboard-slider__rail" />
-                <div className="whiteboard-slider__track" />
-
-                {SPACING_MARKS.map((mark) => (
-                  <div
-                    key={mark}
-                    className={`whiteboard-slider__mark${mark <= spacing ? ' active' : ''}`}
-                    style={{ left: `${getSliderProgress(mark, SPACING_MIN, SPACING_MAX)}%` }}
-                  />
-                ))}
-
-                <div className="whiteboard-slider__thumb" />
-              </div>
-            </div>
-          </div>
-
-          <div className="whiteboard-sidebar__section">
-            <div className="whiteboard-sidebar__section-header">
               <div className="whiteboard-sidebar__label">{t('whiteboard.style')}</div>
             </div>
             <div className="whiteboard-sidebar__section-body">
@@ -190,17 +80,6 @@ const WhiteboardSidebar = ({
                     <div>{t(whiteboardStyle.title)}</div>
                   </div>
                 ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="whiteboard-sidebar__section">
-            <div className="whiteboard-sidebar__section-header">
-              <div
-                className="whiteboard-sidebar__label whiteboard-sidebar__label-link"
-                onClick={onClickResize}
-              >
-                {t('whiteboard.resize')}
               </div>
             </div>
           </div>

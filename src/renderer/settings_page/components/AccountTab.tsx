@@ -52,9 +52,7 @@ const Nickname = ({ profile }: { profile: Profile }) => {
     <div className="settings-item">
       <div className="settings-item-info">
         <div className="settings-item-title">{t('account.nickname')}</div>
-        <div className={note ? 'settings-item-description ra-error' : 'settings-item-description'}>
-          {note ?? t('account.nicknameHint')}
-        </div>
+        {note && <div className="settings-item-description ra-error">{note}</div>}
       </div>
 
       <div className="settings-item-control">
@@ -130,7 +128,6 @@ const AccountTab = () => {
           <div className="settings-section account-empty">
             <img className="account-empty-panda" src={signInPanda} alt="" draggable={false} />
             <div className="account-empty-title">{accountText(lang, 'title')}</div>
-            <div className="account-empty-description">{t('settings.accountOptional')}</div>
             <button className="rw-button default" onClick={() => setSigningIn(true)}>
               {accountText(lang, 'signIn')}
             </button>

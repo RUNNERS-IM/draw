@@ -223,6 +223,26 @@
         rotate: 90deg;
       }
 
+      /* 연필 칸과 화살표 칸이 맞닿는 쪽의 테두리를 잘라, 둘 사이에 가로줄이 생기지 않게 한다(구분선 쓰지 않음). */
+      .toolbar--vertical .toolbar__mode-switcher {
+        clip-path: inset(-2px -2px 0 -2px);
+      }
+      .toolbar--vertical .toolbar__slider {
+        clip-path: inset(0 -2px -2px -2px);
+      }
+      .toolbar--vertical.toolbar--reversed .toolbar__mode-switcher {
+        clip-path: inset(0 -2px -2px -2px);
+      }
+      .toolbar--vertical.toolbar--reversed .toolbar__slider {
+        clip-path: inset(-2px -2px 0 -2px);
+      }
+      .toolbar--horizontal .toolbar__mode-switcher {
+        clip-path: inset(-2px 0 -2px -2px);
+      }
+      .toolbar--horizontal.toolbar--reversed .toolbar__mode-switcher {
+        clip-path: inset(-2px -2px -2px 0);
+      }
+
       .toolbar--vertical.toolbar--reversed .toolbar__slider {
         top: auto;
         bottom: 100%;

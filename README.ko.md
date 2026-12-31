@@ -27,11 +27,10 @@
 ## 설치
 
 ```sh
-brew tap runners-im/tap && brew trust runners-im/tap
-brew install --cask draw
+brew install runners-im/tap/draw
 ```
 
-또는 [Draw](https://runners.im/draw) 에서 `draw-macos-arm64.dmg`(Apple 실리콘)나 `draw-macos-x64.dmg`(Intel)를 받습니다. Draw 는 download.runners.im 에서 새 판을 확인해 내려받고, 설치하기 전에 묻습니다.
+또는 [Draw](https://runners.im/draw) 에서 `draw-macos-arm64.dmg`(Apple 실리콘)나 `draw-macos-x64.dmg`(Intel)를 받습니다. Draw 는 하루 한 번 download.runners.im 에서 새 판을 확인해 받아 둡니다. 맥을 10분 동안 쓰지 않을 때나 Draw 를 끌 때 저절로 설치하고, 설정에서 자동 업데이트를 끄면 설치하기 전에 묻습니다.
 
 ## 단축키
 
@@ -40,7 +39,7 @@ brew install --cask draw
 | ⌘⇧A                           | 그리기 켜기 · 끄기                                              |
 | ⌘T                            | 도구 막대 보이기 · 숨기기                                       |
 | ⌘K                            | 전체 지우기                                                     |
-| Esc 두 번                     | 클릭 모드로                                                     |
+| Esc                           | 클릭 모드로                                                     |
 | 1 – 7                         | 펜 · 형광펜 · 화살표 · 네모 · 동그라미 · 글자 · 지우개          |
 | P · H · A · R · O · T · E · L | 펜 · 형광펜 · 화살표 · 네모 · 동그라미 · 글자 · 지우개 · 레이저 |
 | B · D                         | 붓 · 마름모                                                     |
@@ -53,7 +52,7 @@ brew install --cask draw
 
 ## 개인정보
 
-Draw 는 화면을 녹화하거나 올리지 않습니다. 그린 그림은 내 Mac 에만 있고 지우면 사라집니다. 인터넷은 download.runners.im 에서 새 판을 확인할 때, 스크린샷 · 개인정보 없이 오류 보고를 보낼 때, 그리고 직접 로그인했을 때 RUNNERS 계정에만 씁니다.
+Draw 는 화면을 녹화하지 않습니다. 그린 그림은 내 Mac 에만 있고 지우면 사라집니다. 「그린 화면 찍기」를 누를 때만 그 화면을 사진으로 저장하고, RUNNERS 계정으로 로그인해 있으면 그 사진과 메모를 같은 계정의 다른 기기로 보냅니다(서버에 저장하지 않음). 인터넷은 download.runners.im 에서 새 판을 확인할 때, 스크린샷 · 개인정보 없이 오류 보고를 보낼 때, 로그인한 RUNNERS 계정과 같은 계정 기기끼리 찍은 화면을 나눌 때만 씁니다.
 
 ## 개발
 

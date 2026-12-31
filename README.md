@@ -27,11 +27,10 @@
 ## Install
 
 ```sh
-brew tap runners-im/tap && brew trust runners-im/tap
-brew install --cask draw
+brew install runners-im/tap/draw
 ```
 
-Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Intel) from [Draw](https://runners.im/draw). Draw checks download.runners.im for a new version, downloads it and asks before installing.
+Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Intel) from [Draw](https://runners.im/draw). Draw checks download.runners.im for a new version once a day and downloads it. It installs it on its own after the Mac has been idle for 10 minutes or when you quit Draw. If you turn off automatic updates in Settings, it asks first.
 
 ## Shortcuts
 
@@ -40,7 +39,7 @@ Or download `draw-macos-arm64.dmg` (Apple silicon) or `draw-macos-x64.dmg` (Inte
 | ⌘⇧A | Start or stop drawing |
 | ⌘T | Show or hide the toolbar |
 | ⌘K | Clear the screen |
-| Esc Esc | Back to click mode |
+| Esc | Back to click mode |
 | 1 – 7 | Pen · highlighter · arrow · rectangle · oval · text · eraser |
 | P · H · A · R · O · T · E · L | Pen · highlighter · arrow · rectangle · oval · text · eraser · laser |
 | B · D | Brush · diamond |
@@ -53,7 +52,7 @@ Change ⌘⇧A, ⌘T and ⌘K in **Settings → Draw → Shortcuts**. Hover a to
 
 ## Privacy
 
-Draw does not record or upload your screen. Drawings stay on your Mac and are gone when you clear them. Draw talks to the internet only to check download.runners.im for updates, to send error reports without screenshots or personal details, and, if you choose to sign in, for your RUNNERS account.
+Draw does not record your screen. Drawings stay on your Mac and are gone when you clear them. Only when you use Capture annotated screen does Draw save that screen as a picture, and if you are signed in to a RUNNERS account it sends the picture and its note to your other devices on the same account (nothing is stored on a server). Draw talks to the internet only to check download.runners.im for updates, to send error reports without screenshots or personal details, and for your RUNNERS account and sharing captures between your own devices.
 
 ## Development
 
