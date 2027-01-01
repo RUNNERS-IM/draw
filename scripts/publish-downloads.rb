@@ -142,8 +142,13 @@ Dir.mktmpdir('runners-downloads-') do |stage|
     abort "기존 판별 파일의 내용이 다릅니다: #{name}" unless unreleased?(bucket, app, version, manifests)
 
     warn "::warning::출시 안 된 판이라 다시 올립니다: #{key}"
+    # 버킷 정책은 조건 없는 덮어쓰기를 막고 if-match 덮어쓰기만 받는다(infra-core #166).
+    etag, status = Open3.capture2('aws', 's3api', 'head-object', '--bucket', bucket, '--key', key,
+                                  '--query', 'ETag', '--output', 'text')
+    abort "기존 판별 파일의 ETag 를 읽지 못했습니다: #{name}" unless status.success?
     run('aws', 's3api', 'put-object', '--bucket', bucket, '--key', key, '--body', artifact,
-        '--checksum-sha256', checksum, '--cache-control', 'public, max-age=31536000, immutable', out: File::NULL)
+        '--if-match', etag.strip, '--checksum-sha256', checksum,
+        '--cache-control', 'public, max-age=31536000, immutable', out: File::NULL)
     replaced << "/#{key}"
   end
 
