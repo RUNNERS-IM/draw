@@ -60,6 +60,27 @@ def run(*command)
   abort "명령 실패: #{command[0]} #{command[1]}" unless system(*command)
 end
 
+# 출시 안 된 판 = GitHub 에 v<판> 태그가 없고, 올라가 있는 업데이트 목록 어디에도 그 판 주소가 없다.
+# 이때만 같은 판 폴더의 다른 파일을 덮어쓴다(사용자 답 2A). 확인이 안 되면 출시된 판으로 본다.
+def unreleased?(bucket, app, version, manifests)
+  repo = ENV.fetch('GITHUB_REPOSITORY', '')
+  return false if repo.empty?
+
+  _, err, status = Open3.capture3('gh', 'api', "repos/#{repo}/git/ref/tags/v#{version}")
+  return false if status.success? || !err.include?('HTTP 404')
+
+  Dir.mktmpdir('runners-manifest-') do |dir|
+    manifests.all? do |manifest|
+      out = File.join(dir, manifest)
+      _, err, status = Open3.capture3('aws', 's3api', 'get-object', '--bucket', bucket,
+                                      '--key', "#{app}/#{manifest}", out)
+      next err.include?('NoSuchKey') unless status.success?
+
+      !File.read(out).include?("#{version}/")
+    end
+  end
+end
+
 def file_path(files, path)
   abort '목록의 설치 파일 이름이 잘못되었습니다.' unless path.is_a?(String)
   name = URI::DEFAULT_PARSER.unescape(path)
@@ -104,6 +125,7 @@ Dir.mktmpdir('runners-downloads-') do |stage|
     File.write(output, YAML.dump(info))
   end
 
+  replaced = []
   artifacts.each do |name|
     artifact = File.join(source, name)
     key = "#{app}/#{version}/#{name}"
@@ -115,7 +137,21 @@ Dir.mktmpdir('runners-downloads-') do |stage|
 
     stored, status = Open3.capture2('aws', 's3api', 'head-object', '--bucket', bucket, '--key', key,
                                     '--checksum-mode', 'ENABLED', '--query', 'ChecksumSHA256', '--output', 'text')
-    abort "기존 판별 파일의 내용이 다릅니다: #{name}" unless status.success? && stored.strip == checksum
+    next if status.success? && stored.strip == checksum
+
+    abort "기존 판별 파일의 내용이 다릅니다: #{name}" unless unreleased?(bucket, app, version, manifests)
+
+    warn "::warning::출시 안 된 판이라 다시 올립니다: #{key}"
+    run('aws', 's3api', 'put-object', '--bucket', bucket, '--key', key, '--body', artifact,
+        '--checksum-sha256', checksum, '--cache-control', 'public, max-age=31536000, immutable', out: File::NULL)
+    replaced << "/#{key}"
+  end
+
+  # 덮어쓴 파일은 CloudFront 에 옛 내용이 남아 있을 수 있어 아래 받아 보기 전에 비운다.
+  unless replaced.empty? || ENV.fetch('DOWNLOAD_CF_ID', '').empty?
+    run('aws', 'cloudfront', 'create-invalidation', '--distribution-id', ENV.fetch('DOWNLOAD_CF_ID'),
+        '--paths', *replaced)
+    sleep 60
   end
 
   downloaded = File.join(stage, 'downloaded')
