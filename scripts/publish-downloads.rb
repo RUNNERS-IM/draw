@@ -152,10 +152,11 @@ Dir.mktmpdir('runners-downloads-') do |stage|
     replaced << "/#{key}"
   end
 
-  # 덮어쓴 파일은 CloudFront 에 옛 내용이 남아 있을 수 있어 아래 받아 보기 전에 비운다.
-  unless replaced.empty? || ENV.fetch('DOWNLOAD_CF_ID', '').empty?
+  # 앞선 실패한 시도가 같은 판 주소를 CloudFront 에 남겼을 수 있어(1년 캐시), 받아 보기 전에 판 폴더를 비운다.
+  # 2.6.123102 에서 S3 는 새 파일인데 공개 주소가 옛 dmg 를 내줘 멈춘 일이 있었다.
+  unless ENV.fetch('DOWNLOAD_CF_ID', '').empty?
     run('aws', 'cloudfront', 'create-invalidation', '--distribution-id', ENV.fetch('DOWNLOAD_CF_ID'),
-        '--paths', *replaced)
+        '--paths', "/#{app}/#{version}/*", out: File::NULL)
     sleep 60
   end
 
