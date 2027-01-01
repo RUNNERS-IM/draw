@@ -160,13 +160,17 @@ Dir.mktmpdir('runners-downloads-') do |stage|
     sleep 60
   end
 
-  downloaded = File.join(stage, 'downloaded')
+  # 파일을 통째로 받지 않고 머리글만 본다(2.7.10101 출시 확인에서 dmg 를 47번 받아 1.9GB 가 나갔다).
+  # put-object 한 번으로 올린 파일의 ETag 는 내용의 MD5 라, 크기와 ETag 로 공개 주소가 새 파일을 내주는지 안다.
   artifacts.each do |name|
     artifact = File.join(source, name)
-    run('curl', '--fail', '--silent', '--show-error', '--retry', '3', '--output', downloaded,
-        "#{origin}/#{version}/#{name}")
-    abort "공개 주소의 파일이 다릅니다: #{name}" unless File.size(downloaded) == File.size(artifact) &&
-                                                       Digest::SHA512.file(downloaded) == Digest::SHA512.file(artifact)
+    headers, status = Open3.capture2('curl', '--fail', '--silent', '--show-error', '--retry', '3', '--head',
+                                     "#{origin}/#{version}/#{name}")
+    abort "공개 주소의 머리글을 읽지 못했습니다: #{name}" unless status.success?
+    size = headers[/^content-length:\s*(\d+)/i, 1].to_i
+    etag = headers[/^etag:\s*"?([0-9a-f]+)"?/i, 1]
+    abort "공개 주소의 파일이 다릅니다: #{name}" unless size == File.size(artifact) &&
+                                                       etag == Digest::MD5.file(artifact).hexdigest
   end
 
   aliases.each_key do |name|
