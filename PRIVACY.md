@@ -10,9 +10,9 @@ Only error reports when Draw runs into an error (below), and your account detail
 
 ## What stays on your computer
 
-Your settings (tools, colors, shortcuts, toolbar position) are saved in Draw's own settings file on your computer. What you draw is kept only in memory: it is not saved to a file and is gone when you quit Draw.
+Your settings (tools, colors, shortcuts, toolbar position) are saved in Draw's own settings file on your computer. What you draw is kept only in memory and is gone when you quit Draw.
 
-Draw does not read what is on your screen, and it does not ask for the Screen Recording or Accessibility permission.
+Draw captures the screen when you use screen zoom or save an annotated screen. Screenshots and their window details are saved in the local folder you see in settings. If you are signed in to a RUNNERS account, Draw also sends saved captures and their notes to your other devices signed in to the same account: directly between the devices, or passed through the RUNNERS server (server.system.runners.im) without being stored there. Deleting a capture on one device moves it to the Trash on your other computers. Draw never uploads captures anywhere else. On macOS, screen zoom requires Screen Recording permission. Draw does not ask for Accessibility permission.
 
 ## Error reports
 
@@ -22,7 +22,7 @@ Before a report leaves the computer, Draw replaces anything that could identify 
 
 ## Updates
 
-Besides error reports and signing in (above and below), this is the only thing Draw connects to the network for. A minute after it starts, and once a day after that, Draw reads the update file from its GitHub release page (github.com/RUNNERS-IM/draw) to see whether there is a newer version. If there is, it downloads it, then asks you, and only installs it when you choose to. The requests carry nothing about you or your computer; like any download, GitHub sees the computer's IP address. You can turn off **Auto-Check for Updates** in the panel or in settings. **Check for Updates…** does the same check right away.
+Besides error reports and signing in (above and below), this is the only thing Draw connects to the network for. A minute after it starts, and once a day after that, Draw reads the update file from download.runners.im to see whether there is a newer version. If there is, it downloads it and installs it on its own after the Mac has been idle for 10 minutes or when you quit Draw; if you turn off automatic updates in settings, it asks first. The requests carry nothing about you or your computer; like any download, the download server (Amazon CloudFront) sees the computer's IP address. You can turn off **Auto-Check for Updates** in the panel or in settings. **Check for Updates…** does the same check right away.
 
 **Help & Feedback** and the links in the About window open in your web browser.
 
@@ -50,9 +50,9 @@ Draw 가 오류를 만났을 때 보내는 오류 보고(아래)와, RUNNERS 계
 
 ## 컴퓨터에만 남는 것
 
-설정(도구 · 색 · 단축키 · 막대 위치)은 컴퓨터 안 Draw 설정 파일에 저장합니다. 그린 그림은 메모리에만 두며, 파일로 저장하지 않고 Draw 를 끄면 사라집니다.
+설정(도구 · 색 · 단축키 · 막대 위치)은 컴퓨터 안 Draw 설정 파일에 저장합니다. 그린 그림은 메모리에만 두며 Draw 를 끄면 사라집니다.
 
-Draw 는 화면 내용을 읽지 않고, 화면 기록 권한이나 손쉬운 사용 권한을 요청하지 않습니다.
+Draw 는 확대하거나 그린 화면을 찍을 때 화면을 캡처합니다. 사진과 창 정보는 설정에 표시된 이 맥의 폴더에 저장합니다. RUNNERS 계정으로 로그인해 있으면 찍은 사진과 메모를 같은 계정으로 로그인한 다른 기기로도 보냅니다. 기기끼리 바로 보내거나, RUNNERS 서버(server.system.runners.im)를 거치되 서버에 저장하지 않습니다. 한 기기에서 지우면 다른 컴퓨터에서는 휴지통으로 옮깁니다. 그 밖의 곳으로는 보내지 않습니다. macOS 에서 확대를 쓰려면 화면 기록 권한이 필요합니다. Draw 는 손쉬운 사용 권한을 요청하지 않습니다.
 
 ## 오류 보고
 
@@ -62,7 +62,7 @@ Draw 가 오류를 만나면, 고칠 수 있도록 Runners 의 오류 기록 서
 
 ## 업데이트
 
-오류 보고와 로그인(위 · 아래)을 빼면 Draw 가 인터넷에 접속하는 까닭은 이것뿐입니다. 켠 지 1분 뒤, 그 뒤로는 하루에 한 번 GitHub 출시 페이지(github.com/RUNNERS-IM/draw)의 업데이트 파일을 읽어 새 판이 있는지 봅니다. 새 판이 있으면 내려받은 뒤 사용자에게 묻고, 사용자가 고를 때만 설치합니다. 이 요청에는 사용자나 컴퓨터에 관한 정보가 들어가지 않습니다. 다른 내려받기와 마찬가지로 GitHub 는 컴퓨터의 IP 주소를 볼 수 있습니다. 패널이나 설정에서 **업데이트 자동 확인** 을 끌 수 있습니다. **업데이트 확인…** 은 같은 확인을 바로 합니다.
+오류 보고와 로그인(위 · 아래)을 빼면 Draw 가 인터넷에 접속하는 까닭은 이것뿐입니다. 켠 지 1분 뒤, 그 뒤로는 하루에 한 번 download.runners.im의 업데이트 파일을 읽어 새 판이 있는지 봅니다. 새 판이 있으면 내려받아 두고, 맥을 10분 동안 쓰지 않을 때나 Draw 를 끌 때 저절로 설치합니다. 설정에서 자동 업데이트를 끄면 설치하기 전에 묻습니다. 이 요청에는 사용자나 컴퓨터에 관한 정보가 들어가지 않습니다. 다른 내려받기와 마찬가지로 내려받기 서버(Amazon CloudFront)는 컴퓨터의 IP 주소를 볼 수 있습니다. 패널이나 설정에서 **업데이트 자동 확인** 을 끌 수 있습니다. **업데이트 확인…** 은 같은 확인을 바로 합니다.
 
 **도움말 · 피드백** 과 정보 창의 링크는 웹 브라우저에서 열립니다.
 

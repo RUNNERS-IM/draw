@@ -25,11 +25,11 @@ const api = {
   // 메인이 실제로 바꾼 값(아이콘이 지금 보이는가)을 돌려준다.
   setShowTrayIcon: (value: boolean): Promise<boolean> =>
     ipcRenderer.invoke('set_show_tray_icon', value),
-  setStartsHidden: (value: unknown) => ipcRenderer.invoke('set_starts_hidden', value),
   setClearDrawingsOnHide: (value: unknown) =>
     ipcRenderer.invoke('set_clear_drawings_on_hide', value),
   resetToOriginals: () => ipcRenderer.invoke('reset_to_originals'),
   setShowDrawingBorder: (value: unknown) => ipcRenderer.invoke('set_show_drawing_border', value),
+  setCursorHighlight: (value: boolean) => ipcRenderer.invoke('set_cursor_highlight', value),
   setCuteCursorMode: (value: unknown) => ipcRenderer.invoke('set_cute_cursor_mode', value),
   setPenSmoothing: (value: unknown) => ipcRenderer.invoke('set_pen_smoothing', value),
   setLaserTimeMs: (value: unknown) => ipcRenderer.invoke('set_laser_time', value),
@@ -45,9 +45,6 @@ const api = {
     ipcRenderer.invoke('set_fade_disappear_after_ms', value),
   setFadeOutDurationTimeMs: (value: unknown) =>
     ipcRenderer.invoke('set_fade_out_duration_time_ms', value),
-  chooseScreenshotDirectory: () => ipcRenderer.invoke('choose_screenshot_directory'),
-  resetScreenshotDirectory: () => ipcRenderer.invoke('reset_screenshot_directory'),
-  openScreenshotDirectory: () => ipcRenderer.invoke('open_screenshot_directory'),
 
   accountEmail: (): Promise<string | null> => ipcRenderer.invoke('account_email'),
   signIn: (mode: string, email: string, password: string, code?: string) =>
@@ -68,6 +65,7 @@ const api = {
   },
 
   // 정보 탭(kit RunnersAbout)이 쓰는 값.
+  openCaptureFolder: () => ipcRenderer.invoke('open_capture_folder'),
   getVersion: (): Promise<string> => ipcRenderer.invoke('get_app_version'),
   openExternal: (url: string) => ipcRenderer.invoke('open_external', url),
   // 이미 열린 설정 창에 다른 탭을 열라고 할 때(예: 앱 메뉴의 「Draw 정보」).

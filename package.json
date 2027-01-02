@@ -1,6 +1,6 @@
 {
   "name": "draw",
-  "version": "2.6.1106",
+  "version": "2.7.10101",
   "private": true,
   "description": "Draw on your screen while you present, by RUNNERS",
   "homepage": "https://runners.im/draw",
@@ -22,7 +22,7 @@
     "lint": "oxlint -c .oxlintrc.draw.json",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check:account": "node src/runners-account/check.mjs --kit 0.1.51 && node src/main/runners/check.mjs --kit 0.1.51 && node scripts/check.mjs --kit 0.1.51",
+    "check:account": "node src/runners-account/check.mjs --kit 0.1.74 && node src/main/runners/check.mjs --kit 0.1.59 && node scripts/check.mjs --kit 0.1.54",
     "check:locales": "node scripts/check-locales.mjs",
     "notices": "node scripts/third-party-notices.mjs Draw && node scripts/drawpen-notice.mjs",
     "dist": "pnpm build && electron-builder --config electron-builder.config.cjs"
@@ -40,13 +40,15 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-i18next": "^17.1.12",
-    "react-icons": "5.7.0"
+    "react-icons": "5.7.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@types/lodash": "^4.17.27",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.2.1",
     "electron": "43.8.6",
     "electron-builder": "26.15.3",

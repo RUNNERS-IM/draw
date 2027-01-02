@@ -105,6 +105,7 @@ const HideTrayAlert = ({
 const ShortcutRow = ({
   title,
   description,
+  rowId,
   shortcut,
   onCheck,
   onChange,
@@ -112,11 +113,12 @@ const ShortcutRow = ({
   onRemove
 }: {
   title: string
-  description: string
+  description?: string
+  rowId?: string
   shortcut: any
   onCheck: (...args: any[]) => any
   onChange: (...args: any[]) => any
-  onReset: (...args: any[]) => any
+  onReset?: (...args: any[]) => any
   onRemove: (...args: any[]) => any
 }) => {
   const { t } = useTranslation()
@@ -124,10 +126,10 @@ const ShortcutRow = ({
   const canRemove = (shortcut.accelerator || shortcut.init) && shortcut.accelerator !== '[NULL]'
 
   return (
-    <div className="settings-item">
+    <div className="settings-item" id={rowId}>
       <div className="settings-item-info">
         <div className="settings-item-title">{title}</div>
-        <div className="settings-item-description">{description}</div>
+        {description && <div className="settings-item-description">{description}</div>}
       </div>
 
       <div className="settings-item-control">
@@ -155,6 +157,8 @@ const ShortcutRow = ({
 const Settings = (config: any) => {
   const { t } = useTranslation()
   const [showDrawingBorder, setShowDrawingBorder] = useState(config.show_drawing_border)
+  const [cursorHighlight, setCursorHighlight] = useState(Boolean(config.cursor_highlight))
+  const [spotlightShortcut, setSpotlightShortcut] = useState(config.key_binding_spotlight)
   const [cuteCursorMode, setCuteCursorMode] = useState(config.cute_cursor_mode)
   const [penSmoothing, setPenSmoothing] = useState(config.pen_smoothing)
   const [appIconColor, setAppIconColor] = useState(config.app_icon_color)
@@ -165,17 +169,11 @@ const Settings = (config: any) => {
   const [laserTimeMs, setLaserTimeMs] = useState(config.laser_time)
   const [launchOnLogin, setLaunchOnLogin] = useState(config.launch_on_login)
   const [autoCheckUpdates, setAutoCheckUpdates] = useState(config.auto_check_updates)
-  const [startsHidden, setStartsHidden] = useState(config.starts_hidden)
   const [clearDrawingsOnHide, setClearDrawingsOnHide] = useState(config.clear_drawings_on_hide)
   const [disableToolbarInPointerMode, setDisableToolbarInPointerMode] = useState(
     config.disable_toolbar_in_pointer_mode
   )
   const [toolbarOrientation, setToolbarOrientation] = useState(config.tool_bar_orientation)
-  const [screenshotDirectory, setScreenshotDirectory] = useState({
-    path: config.screenshot_directory,
-    isDefault: config.screenshot_directory_is_default
-  })
-
   const [showHideApp, setShowHideApp] = useState({
     accelerator: config.key_binding_show_hide_app,
     init: config.key_binding_show_hide_app_default
@@ -191,6 +189,10 @@ const Settings = (config: any) => {
   const [clearDesk, setClearDesk] = useState({
     accelerator: config.key_binding_clear_desk,
     init: config.key_binding_clear_desk_default
+  })
+  const [capture, setCapture] = useState({
+    accelerator: config.key_binding_capture,
+    init: config.key_binding_capture_default
   })
 
   const [mainColor, setMainColor] = useState(config.swap_colors_indexes[0])
@@ -255,8 +257,14 @@ const Settings = (config: any) => {
       case 'key_binding_show_hide_whiteboard':
         setShowHideWhiteboard({ ...showHideWhiteboard, accelerator })
         break
+      case 'key_binding_spotlight':
+        setSpotlightShortcut(accelerator)
+        break
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator })
+        break
+      case 'key_binding_capture':
+        setCapture({ ...capture, accelerator })
         break
     }
   }
@@ -283,6 +291,9 @@ const Settings = (config: any) => {
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator: clearDesk.init })
         break
+      case 'key_binding_capture':
+        setCapture({ ...capture, accelerator: capture.init })
+        break
     }
   }
 
@@ -299,8 +310,14 @@ const Settings = (config: any) => {
       case 'key_binding_show_hide_whiteboard':
         setShowHideWhiteboard({ ...showHideWhiteboard, accelerator: '[NULL]' })
         break
+      case 'key_binding_spotlight':
+        setSpotlightShortcut('[NULL]')
+        break
       case 'key_binding_clear_desk':
         setClearDesk({ ...clearDesk, accelerator: '[NULL]' })
+        break
+      case 'key_binding_capture':
+        setCapture({ ...capture, accelerator: '[NULL]' })
         break
     }
   }
@@ -357,13 +374,6 @@ const Settings = (config: any) => {
 
   const checkUpdate = () => {
     window.electronAPI.checkUpdate()
-  }
-
-  const toggleStartsHidden = () => {
-    const nextState = !startsHidden
-    setStartsHidden(nextState)
-
-    window.electronAPI.setStartsHidden(nextState)
   }
 
   const toggleClearDrawingsOnHide = () => {
@@ -462,30 +472,6 @@ const Settings = (config: any) => {
     window.electronAPI.setDrawingMonitor(newMonitor)
   }
 
-  const resetScreenshotDirectory = async () => {
-    const directory = await window.electronAPI.resetScreenshotDirectory()
-    if (!directory) {
-      return
-    }
-
-    const { path, isDefault } = directory
-    setScreenshotDirectory({ path, isDefault })
-  }
-
-  const chooseScreenshotDirectory = async () => {
-    const directory = await window.electronAPI.chooseScreenshotDirectory()
-    if (!directory) {
-      return
-    }
-
-    const { path, isDefault } = directory
-    setScreenshotDirectory({ path, isDefault })
-  }
-
-  const openScreenshotDirectory = () => {
-    window.electronAPI.openScreenshotDirectory()
-  }
-
   const tabLabel = t(TABS.find((tab) => tab.id === activeTab)!.label)
 
   return (
@@ -514,7 +500,6 @@ const Settings = (config: any) => {
             <Group title={t('settings.tabShortcuts')}>
               <ShortcutRow
                 title={t('settings.showHideApp')}
-                description={t('settings.showHideAppDesc')}
                 shortcut={showHideApp}
                 onCheck={canRegisterShortcut}
                 onChange={(acc: any) => applyShortcut('key_binding_show_hide_app', acc)}
@@ -524,7 +509,6 @@ const Settings = (config: any) => {
 
               <ShortcutRow
                 title={t('settings.showHideToolbar')}
-                description={t('settings.showHideToolbarDesc')}
                 shortcut={showHideToolbar}
                 onCheck={canRegisterShortcut}
                 onChange={(acc: any) => applyShortcut('key_binding_show_hide_toolbar', acc)}
@@ -535,7 +519,6 @@ const Settings = (config: any) => {
               {HIDDEN_FEATURES && (
                 <ShortcutRow
                   title={t('settings.showHideWhiteboard')}
-                  description={t('settings.showHideWhiteboardDesc')}
                   shortcut={showHideWhiteboard}
                   onCheck={canRegisterShortcut}
                   onChange={(acc: any) => applyShortcut('key_binding_show_hide_whiteboard', acc)}
@@ -546,18 +529,25 @@ const Settings = (config: any) => {
 
               <ShortcutRow
                 title={t('settings.clearDesk')}
-                description={t('settings.clearDeskDesc')}
                 shortcut={clearDesk}
                 onCheck={canRegisterShortcut}
                 onChange={(acc: any) => applyShortcut('key_binding_clear_desk', acc)}
                 onReset={() => resetShortcut('key_binding_clear_desk')}
                 onRemove={() => removeShortcut('key_binding_clear_desk')}
               />
+              <ShortcutRow
+                title={t('capture')}
+                shortcut={capture}
+                onCheck={canRegisterShortcut}
+                onChange={(acc: any) => applyShortcut('key_binding_capture', acc)}
+                onReset={() => resetShortcut('key_binding_capture')}
+                onRemove={() => removeShortcut('key_binding_capture')}
+              />
 
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.colorSwap')}</div>
-                  <div className="settings-item-description">{t('settings.colorSwapDesc')}</div>
+                  <div className="settings-item-description">X</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -582,13 +572,20 @@ const Settings = (config: any) => {
                   </div>
                 </div>
               </div>
+              <ShortcutRow
+                title={t('settings.spotlight')}
+                rowId="spotlight-shortcut"
+                shortcut={{ accelerator: spotlightShortcut }}
+                onCheck={canRegisterShortcut}
+                onChange={(acc: string) => applyShortcut('key_binding_spotlight', acc)}
+                onRemove={() => removeShortcut('key_binding_spotlight')}
+              />
             </Group>
 
             <Group title={t('settings.tabAppearance')}>
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.toolbarColors')}</div>
-                  <div className="settings-item-description">{t('settings.toolbarColorsDesc')}</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -667,6 +664,27 @@ const Settings = (config: any) => {
 
               <div className="settings-item">
                 <div className="settings-item-info">
+                  <div className="settings-item-title">{t('settings.cursorHighlight')}</div>
+                </div>
+                <div className="settings-item-control">
+                  <button
+                    type="button"
+                    id="cursor-highlight-switch"
+                    role="switch"
+                    aria-label={t('settings.cursorHighlight')}
+                    aria-checked={cursorHighlight}
+                    className={`toggle ${cursorHighlight ? 'active' : ''}`}
+                    onClick={() => {
+                      const next = !cursorHighlight
+                      setCursorHighlight(next)
+                      void window.electronAPI.setCursorHighlight(next)
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="settings-item">
+                <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.showExtended')}</div>
                 </div>
 
@@ -681,7 +699,6 @@ const Settings = (config: any) => {
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.smooth')}</div>
-                  <div className="settings-item-description">{t('settings.smoothDesc')}</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -709,7 +726,6 @@ const Settings = (config: any) => {
                 <div className="settings-item">
                   <div className="settings-item-info">
                     <div className="settings-item-title">{t('settings.fadeDelay')}</div>
-                    <div className="settings-item-description">{t('settings.fadeDelayDesc')}</div>
                   </div>
 
                   <div className="settings-item-control">
@@ -741,9 +757,6 @@ const Settings = (config: any) => {
 
                     <div className="settings-item-info">
                       <div className="settings-item-title">{t('settings.fadeDuration')}</div>
-                      <div className="settings-item-description">
-                        {t('settings.fadeDurationDesc')}
-                      </div>
                     </div>
 
                     <div className="settings-item-control">
@@ -775,9 +788,6 @@ const Settings = (config: any) => {
                 <div className="settings-item">
                   <div className="settings-item-info">
                     <div className="settings-item-title">{t('settings.laserDuration')}</div>
-                    <div className="settings-item-description">
-                      {t('settings.laserDurationDesc')}
-                    </div>
                   </div>
 
                   <div className="settings-item-control">
@@ -805,6 +815,21 @@ const Settings = (config: any) => {
 
         {activeTab === 'general' && (
           <>
+            <Group title={t('settings.saveShots')}>
+              <div className="settings-item">
+                <div className="settings-item-info" style={{ minWidth: 0 }}>
+                  <div className="settings-item-title">{t('settings.captureFolder')}</div>
+                  <div dir="ltr" style={{ overflowWrap: 'anywhere' }}>
+                    {config.capture_folder}
+                  </div>
+                </div>
+                <div className="settings-item-control">
+                  <button className="button" onClick={() => window.electronAPI.openCaptureFolder()}>
+                    {t('settings.openFolder')}
+                  </button>
+                </div>
+              </div>
+            </Group>
             <Group title={t('settings.groupBehavior')}>
               <div className="settings-item">
                 <div className="settings-item-info">
@@ -822,7 +847,6 @@ const Settings = (config: any) => {
               <div className="settings-item">
                 <div className="settings-item-info">
                   <div className="settings-item-title">{t('settings.autoUpdate')}</div>
-                  <div className="settings-item-description">{t('settings.autoUpdateDesc')}</div>
                 </div>
 
                 <div className="settings-item-control">
@@ -887,19 +911,6 @@ const Settings = (config: any) => {
                 </div>
               </div>
 
-              <div className="settings-item">
-                <div className="settings-item-info">
-                  <div className="settings-item-title">{t('settings.showOnLaunch')}</div>
-                </div>
-
-                <div className="settings-item-control">
-                  <div
-                    className={`toggle ${startsHidden ? '' : 'active'}`}
-                    onClick={toggleStartsHidden}
-                  />
-                </div>
-              </div>
-
               {HIDDEN_FEATURES && (
                 <div className="settings-item">
                   <div className="settings-item-info">
@@ -946,37 +957,6 @@ const Settings = (config: any) => {
                       <div className="selectbar-arrow">
                         <ChevronDown className="icon" strokeWidth={1.5} />
                       </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {HIDDEN_FEATURES && (
-                <div className="settings-item">
-                  <div className="settings-item-info">
-                    <div className="settings-item-title">{t('settings.saveShots')}</div>
-                    <div className="settings-item-description" title={screenshotDirectory.path}>
-                      {screenshotDirectory.path}
-                    </div>
-                  </div>
-
-                  <div className="settings-item-control">
-                    {!screenshotDirectory.isDefault && (
-                      <RotateCcw
-                        className="icon"
-                        strokeWidth={1.5}
-                        onClick={resetScreenshotDirectory}
-                      >
-                        <title>{t('settings.resetDefault')}</title>
-                      </RotateCcw>
-                    )}
-                    <div className="buttons-group">
-                      <button className="button" onClick={openScreenshotDirectory}>
-                        {t('settings.open')}
-                      </button>
-                      <button className="button" onClick={chooseScreenshotDirectory}>
-                        {t('settings.choose')}
-                      </button>
                     </div>
                   </div>
                 </div>

@@ -1,9 +1,11 @@
 // 오류 자동 수집은 다른 코드보다 먼저 켠다.
 import { flushErrorReport } from './errorReport'
+import { beginSharing, shareTarget } from './capture-session'
+import { foregroundWindow, saveCapture } from './capture'
+import { createPresentation } from './presentation'
 import { pageUrl, preloadPath } from './pages'
 import {
   app,
-  nativeImage,
   Tray,
   Menu,
   BrowserWindow,
@@ -13,22 +15,42 @@ import {
   ipcMain,
   nativeTheme,
   systemPreferences,
-  desktopCapturer,
-  autoUpdater,
   dialog,
-  clipboard
+  clipboard,
+  desktopCapturer,
+  autoUpdater
 } from 'electron'
 import Store from 'electron-store'
 import { isDeepStrictEqual } from 'node:util'
 import fs from 'node:fs'
 import path from 'node:path'
-import { getPointerToolbarOffset, isToolbarReversed } from '../shared/toolbarPosition'
+import { tmpdir } from 'node:os'
+import {
+  getPointerToolbarOffset,
+  getPointerToolbarPosition,
+  isToolbarReversed,
+  type ToolbarPosition
+} from '../shared/toolbarPosition'
+import { fixedDrawingDisplay, startDrawingDisplay } from '../shared/drawingDisplay'
 import { t, setLocale, currentLocale } from '../shared/i18n'
 import { loginItemsAllowed } from './loginItems'
-import { startUpdates, checkNow } from './updates'
+import { startUpdates, checkNow, registerUpdatePage } from './updates'
 import { startAccount, accountForTest } from './account'
 import { prepareTestShots, readTestShots } from './runners/test-shots'
 import { runDrawTestShots } from './testShots'
+import { allowsShotAccount, runDrawLiveStartup } from './test-shot-isolation'
+
+// 시험 촬영 모드(RUNNERS_TEST_SHOTS). 출시 빌드에는 들어가지 않는다.
+const testShots = DRAW_TEST_BUILD ? readTestShots() : null
+prepareTestShots(testShots, app.commandLine)
+const videoShots = testShots?.scopes.includes('video') ?? false
+const shotData = testShots ? fs.mkdtempSync(path.join(tmpdir(), 'draw-test-shots-')) : null
+if (shotData) {
+  app.setPath('userData', shotData)
+  app.on('quit', () => {
+    fs.rmSync(shotData, { recursive: true, force: true, maxRetries: 3 })
+  })
+}
 
 const isDevelopment = process.env.NODE_ENV === 'development'
 const isDebugLoggingEnabled = process.env.DRAW_DEBUG === '1'
@@ -45,9 +67,8 @@ const KEY_SETTINGS = 'CmdOrCtrl+,'
 const KEY_Q = 'CmdOrCtrl+Q'
 const KEY_NULL = '[NULL]'
 
-// 첫 판은 그리기만 한다. 화이트보드 · 화면 저장 · 확대는 코드만 두고 단축키를 비워 꺼 둔다.
+// 첫 판은 그리기만 한다. 화이트보드와 확대는 코드만 두고 단축키를 비워 꺼 둔다.
 const KEY_SHOW_HIDE_WHITEBOARD = KEY_NULL
-const KEY_MAKE_SCREENSHOT = KEY_NULL
 const KEY_START_ZOOM = KEY_NULL
 
 const EXTENDED_TOOLBAR_WINDOW_MARGIN = 10
@@ -100,6 +121,11 @@ const throttleDelay = 250
 const updateStoreDelay = 300
 
 const schema = {
+  capture_folder: {
+    type: 'string',
+    default: path.join(app.getPath('home'), 'prompt-inbox', 'Draw')
+  },
+  key_binding_capture: { type: 'string', default: 'CmdOrCtrl+Shift+S' },
   show_whiteboard: {
     type: 'boolean',
     default: false
@@ -193,6 +219,8 @@ const schema = {
     type: 'boolean',
     default: true
   },
+  cursor_highlight: { type: 'boolean', default: false },
+  key_binding_spotlight: { type: 'string', default: KEY_NULL },
   cute_cursor_mode: {
     type: 'string',
     enum: ['permanent', 'fade', 'dot', 'hidden'],
@@ -258,6 +286,7 @@ const schema = {
     type: 'array',
     default: [1, 2]
   },
+  // 예전 판 「켤 때 작은 막대 띄우기」 값. 2026-12-14 「작은 막대 설정 두 칸」 1A 로 칸을 없애 더 읽지 않는다.
   starts_hidden: {
     type: 'boolean',
     default: false
@@ -281,10 +310,6 @@ const schema = {
       display_id: null,
       label: null
     }
-  },
-  screenshot_directory: {
-    type: 'string',
-    default: path.join(app.getPath('pictures'), 'draw')
   }
 }
 
@@ -292,6 +317,15 @@ const schema = {
 const store = new Store<Record<string, any>>({
   schema: schema as any
 })
+
+if (videoShots) {
+  store.set({
+    show_drawing_border: false,
+    tool_bar_x: 7,
+    tool_bar_y: 40,
+    cute_cursor_mode: 'hidden'
+  })
+}
 
 store.onDidChange('show_tool_bar', () => {
   updateExternalToolbarVisibility()
@@ -326,9 +360,11 @@ let panelClosedAt = 0
 let isQuitting = false
 let startAsHidden = false
 let drawingMode = false
+const presentation = createPresentation(() => mainWindow || null)
 let zoomMode = false
 let zoomModeStarting = false
 
+let placedToolbarPosition: ToolbarPosition | undefined
 let extendedToolbarPositionStoreTimeout: ReturnType<typeof setTimeout> | null = null
 
 const iconSrc = {
@@ -458,6 +494,9 @@ function registerTrayTheme() {
 
 // 「메뉴 막대에 아이콘 보이기」를 끄면 아이콘을 없앤다. 다시 열 때는 Split 처럼 Draw 를 한 번 더 열면 설정이 뜬다.
 function updateTray() {
+  if (testShots) {
+    return
+  }
   if (!store.get('show_tray_icon')) {
     hidePanel()
     tray?.destroy()
@@ -525,7 +564,7 @@ function createPanelWindow() {
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: true,
-    alwaysOnTop: true,
+    alwaysOnTop: !videoShots,
     hasShadow: true,
     roundedCorners: true,
     title: 'Draw',
@@ -601,7 +640,7 @@ function togglePanel() {
 
 function showPanel() {
   // 클릭 모드로 돌아올 때 앱을 숨기므로(releaseFocusBack), 먼저 숨김을 풀어야 패널이 보인다.
-  if (isMac && app.isHidden()) {
+  if (!videoShots && isMac && app.isHidden()) {
     app.show()
   }
 
@@ -634,6 +673,7 @@ function getPanelState() {
     keys: {
       draw: normalizeKeyForPanel(store.get('key_binding_show_hide_app')),
       toolbar: normalizeKeyForPanel(store.get('key_binding_show_hide_toolbar')),
+      capture: normalizeKeyForPanel(store.get('key_binding_capture')),
       clear: normalizeKeyForPanel(store.get('key_binding_clear_desk')),
       settings: normalizeKeyForPanel(KEY_SETTINGS),
       quit: normalizeKeyForPanel(KEY_Q)
@@ -670,6 +710,7 @@ function sendPanelState() {
 const panelActions = {
   toggle_draw: () => toggleDrawOrPointerMode(),
   toggle_toolbar: () => toggleToolbar(),
+  capture: () => void capture(),
   clear: () => resetScreen(),
   settings: () => showSettingsWindow(),
   help: () => shell.openExternal(HELP_URL),
@@ -693,7 +734,10 @@ function createMainWindow() {
   let isResizable = false
   let hasDevTools = false
 
-  if (isDevelopment) {
+  if (videoShots) {
+    displayWidth = 580
+    displayHeight = 552
+  } else if (isDevelopment) {
     displayWidth = 500
     displayHeight = 500
     isResizable = true
@@ -713,20 +757,23 @@ function createMainWindow() {
     maximizable: false,
     frame: false,
     hasShadow: false,
-    alwaysOnTop: true,
+    alwaysOnTop: !videoShots,
     skipTaskbar: true,
     opacity: 0.9999999, // Fix transparency rendering artifacts
     autoHideMenuBar: true,
     webPreferences: {
       devTools: hasDevTools,
+      backgroundThrottling: !videoShots,
       nodeIntegration: false,
       preload: preloadPath('app_page')
     }
   })
 
   mainWindow.loadURL(pageUrl('app_page'))
-  mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
-  mainWindow.setAlwaysOnTop(true)
+  if (!videoShots) {
+    mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+    mainWindow.setAlwaysOnTop(true)
+  }
 
   mainWindow.on('close', function (event) {
     rawLog('Main window: on close')
@@ -755,8 +802,10 @@ function createMainWindow() {
       event.preventDefault()
     }
   })
+  mainWindow.webContents.on('did-finish-load', () => presentation.rendererLoaded())
   mainWindow.webContents.on('did-start-loading', () => {
     zoomModeStarting = false
+    presentation.setCapturing(false)
     zoomMode = false
 
     updateContextMenu()
@@ -782,7 +831,7 @@ function createExtendedToolbarWindow() {
     maximizable: false,
     frame: false,
     hasShadow: false,
-    alwaysOnTop: true,
+    alwaysOnTop: !videoShots,
     skipTaskbar: true,
     opacity: 0.9999999, // Fix transparency rendering artifacts
     autoHideMenuBar: true,
@@ -794,8 +843,10 @@ function createExtendedToolbarWindow() {
   })
 
   extendedToolbarWindow.loadURL(pageUrl('extended_toolbar_page'))
-  extendedToolbarWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
-  extendedToolbarWindow.setAlwaysOnTop(true)
+  if (!videoShots) {
+    extendedToolbarWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+    extendedToolbarWindow.setAlwaysOnTop(true)
+  }
 
   extendedToolbarWindow.on('close', function (event) {
     rawLog('Extended toolbar window: on close')
@@ -822,6 +873,11 @@ function createExtendedToolbarWindow() {
 
   extendedToolbarWindow.on('moved', () => {
     updateExtendedToolbarDirection()
+    const { x, y } = extendedToolbarWindow.getBounds()
+    if (placedToolbarPosition?.x === x && placedToolbarPosition.y === y) {
+      return
+    }
+    placedToolbarPosition = undefined
     scheduleStoreToolbarPositionFromExtendedWindow()
   })
 
@@ -959,10 +1015,6 @@ app.on('activate', () => {
 
 app.commandLine.appendSwitch('disable-pinch')
 
-// 시험 촬영 모드(RUNNERS_TEST_SHOTS). 출시 빌드에는 들어가지 않는다.
-const testShots = DRAW_TEST_BUILD ? readTestShots() : null
-prepareTestShots(testShots, app.commandLine)
-
 app.whenReady().then(() => {
   setLocale(
     testShots ? [testShots.langs[0]] : [...app.getPreferredSystemLanguages(), app.getLocale()]
@@ -970,21 +1022,33 @@ app.whenReady().then(() => {
 
   hideDock()
 
-  startAsHiddenCheck()
-
-  applyLaunchOnLoginDefault()
-
-  startAccount()
-
-  logDisplays()
+  runDrawLiveStartup(Boolean(testShots), () => {
+    startAsHiddenCheck()
+    applyLaunchOnLoginDefault()
+    startAccount()
+    store.onDidChange(
+      'capture_folder',
+      beginSharing(() => store.get('capture_folder'))
+    )
+    logDisplays()
+  })
+  if (testShots && !videoShots && allowsShotAccount(process.env.DRAW_API_URL)) {
+    startAccount()
+  } else if (testShots) {
+    ipcMain.handle('account_email', () => null)
+    ipcMain.handle('account_profile', () => ({ email: null, nickname: null, custom: false }))
+  }
 
   createMainWindow()
+  presentation.setHighlight(store.get('cursor_highlight') === true)
   createExtendedToolbarWindow()
   createPanelWindow()
 
   setApplicationMenu()
-  registerTrayTheme()
-  updateTray()
+  runDrawLiveStartup(Boolean(testShots), () => {
+    registerTrayTheme()
+    updateTray()
+  })
   updateContextMenu()
 
   // 아이콘을 숨겨 둔 채 켜면 되돌릴 길이 보이도록 설정을 연다(Split 과 같음).
@@ -992,12 +1056,15 @@ app.whenReady().then(() => {
     showSettingsWindow('general')
   }
 
-  startUpdates({
-    store,
-    beforeInstall: () => {
-      isQuitting = true
-      flushExtendedToolbarPosition()
-    }
+  registerUpdatePage()
+  runDrawLiveStartup(Boolean(testShots), () => {
+    startUpdates({
+      store,
+      beforeInstall: () => {
+        isQuitting = true
+        flushExtendedToolbarPosition()
+      }
+    })
   })
 
   if (DRAW_TEST_BUILD && testShots) {
@@ -1023,13 +1090,13 @@ app.whenReady().then(() => {
     })
   }
 
-  registerGlobalShortcuts()
-
-  setApplicationName()
-
-  screen.on('display-added', handleDisplayChange)
-  screen.on('display-removed', handleDisplayChange)
-  screen.on('display-metrics-changed', handleDisplayChange)
+  runDrawLiveStartup(Boolean(testShots), () => {
+    registerGlobalShortcuts()
+    setApplicationName()
+    screen.on('display-added', handleDisplayChange)
+    screen.on('display-removed', handleDisplayChange)
+    screen.on('display-metrics-changed', handleDisplayChange)
+  })
 })
 
 app.on('before-quit', () => {
@@ -1046,6 +1113,7 @@ app.on('will-quit', () => {
   rawLog('Will quit app... (Unregister all shortcuts)')
 
   unRegisterGlobalShortcuts()
+  presentation.stop()
 })
 
 app.on('window-all-closed', () => {
@@ -1086,11 +1154,6 @@ function startDrawingWhenMainWindowLoaded() {
 
 function startAsHiddenCheck() {
   if (safeWasOpenedAtLogin()) {
-    startAsHidden = true
-    return
-  }
-
-  if (store.get('starts_hidden')) {
     startAsHidden = true
   }
 }
@@ -1193,9 +1256,9 @@ ipcMain.handle('get_settings', () => {
     key_binding_show_hide_whiteboard: normalizeAcceleratorForUI(
       store.get('key_binding_show_hide_whiteboard')
     ),
+    key_binding_capture: normalizeAcceleratorForUI(store.get('key_binding_capture')),
     key_binding_clear_desk: normalizeAcceleratorForUI(store.get('key_binding_clear_desk')),
     key_binding_open_settings: normalizeAcceleratorForUI(KEY_SETTINGS),
-    key_binding_make_screenshot: normalizeAcceleratorForUI(KEY_MAKE_SCREENSHOT),
     key_binding_start_zoom: normalizeAcceleratorForUI(KEY_START_ZOOM)
   }
 })
@@ -1225,6 +1288,12 @@ ipcMain.handle('close_app', () => {
   return null
 })
 
+ipcMain.handle('enable_pointer_mode', (event) => {
+  if (event.sender === mainWindow?.webContents && drawingMode) {
+    enablePointerMode()
+  }
+})
+
 ipcMain.handle('toggle_draw_or_pointer_window', () => {
   toggleDrawOrPointerMode()
 
@@ -1233,12 +1302,6 @@ ipcMain.handle('toggle_draw_or_pointer_window', () => {
 
 ipcMain.handle('open_settings', () => {
   showSettingsWindow()
-
-  return null
-})
-
-ipcMain.handle('make_screenshot', () => {
-  makeScreenshot()
 
   return null
 })
@@ -1257,6 +1320,7 @@ ipcMain.handle('capture_zoom_image', () => {
 
 ipcMain.handle('reject_zoom_start', () => {
   zoomModeStarting = false
+  presentation.setCapturing(false)
 
   return null
 })
@@ -1268,22 +1332,20 @@ ipcMain.handle('exit_zoom', () => {
   return null
 })
 
-ipcMain.handle('open_notification', (_event, info) => {
-  if (info.action === 'open_screenshot') {
-    enablePointerMode()
-
-    const screenshotDirectory = store.get('screenshot_directory')
-    const filePath = path.join(screenshotDirectory, info.data)
-
-    if (fs.existsSync(filePath)) {
-      shell.showItemInFolder(filePath)
-    } else {
-      shell.openPath(screenshotDirectory)
+ipcMain.handle('capture', capture)
+ipcMain.handle('open_capture_folder', async () => {
+  try {
+    const folder = store.get('capture_folder')
+    await fs.promises.mkdir(folder, { recursive: true })
+    if (await shell.openPath(folder)) {
+      throw new Error('폴더 열기 실패')
     }
-
-    return null
+  } catch {
+    dialog.showErrorBox('Draw', t('notify.exportFailed'))
   }
+})
 
+ipcMain.handle('open_notification', (_event, info) => {
   if (info.action === 'open_security_preferences') {
     enablePointerMode()
 
@@ -1335,14 +1397,9 @@ ipcMain.handle('get_configuration', () => {
     app_icon_color: store.get('app_icon_color'),
     launch_on_login: store.get('launch_on_login'),
     auto_check_updates: store.get('auto_check_updates'),
-    starts_hidden: store.get('starts_hidden'),
     clear_drawings_on_hide: store.get('clear_drawings_on_hide'),
     disable_toolbar_in_pointer_mode: store.get('disable_toolbar_in_pointer_mode'),
     tool_bar_orientation: store.get('tool_bar_orientation'),
-
-    screenshot_directory: store.get('screenshot_directory'),
-    screenshot_directory_is_default:
-      store.get('screenshot_directory') === schema.screenshot_directory.default,
 
     key_binding_show_hide_app: normalizeAcceleratorForUI(store.get('key_binding_show_hide_app')),
     key_binding_show_hide_app_default: normalizeAcceleratorForUI(
@@ -1363,66 +1420,33 @@ ipcMain.handle('get_configuration', () => {
       schema.key_binding_show_hide_whiteboard.default
     ),
 
+    key_binding_capture: normalizeAcceleratorForUI(store.get('key_binding_capture')),
     key_binding_clear_desk: normalizeAcceleratorForUI(store.get('key_binding_clear_desk')),
-    key_binding_clear_desk_default: normalizeAcceleratorForUI(schema.key_binding_clear_desk.default)
+    capture_folder: store.get('capture_folder'),
+    key_binding_capture_default: normalizeAcceleratorForUI(schema.key_binding_capture.default),
+    key_binding_clear_desk_default: normalizeAcceleratorForUI(
+      schema.key_binding_clear_desk.default
+    ),
+    cursor_highlight: store.get('cursor_highlight'),
+    key_binding_spotlight: normalizeAcceleratorForUI(store.get('key_binding_spotlight'))
   }
 })
 
-ipcMain.handle('choose_screenshot_directory', async () => {
-  const screenshotDirectory = store.get('screenshot_directory')
-  const fallbackDirrectory = app.getPath('pictures')
-  const dialogOptions: Electron.OpenDialogOptions = {
-    title: t('settings.chooseShotsFolder'),
-    buttonLabel: t('settings.chooseButton'),
-    properties: isMac ? ['openDirectory', 'createDirectory'] : ['openDirectory']
-  }
-
-  if (fs.existsSync(screenshotDirectory)) {
-    dialogOptions.defaultPath = screenshotDirectory
-  } else if (fs.existsSync(fallbackDirrectory)) {
-    dialogOptions.defaultPath = fallbackDirrectory
-  }
-
-  try {
-    const result = await dialog.showOpenDialog(settingsWindow!, dialogOptions)
-    if (result.canceled) {
-      return null
-    }
-
-    const selectedDirectory = result.filePaths[0]
-
-    store.set('screenshot_directory', selectedDirectory)
-
-    return {
-      path: selectedDirectory,
-      isDefault: selectedDirectory === schema.screenshot_directory.default
-    }
-  } catch (error) {
-    dialog.showErrorBox('Unable to select screenshot folder', (error as Error).message)
-    return null
+ipcMain.handle('set_cursor_highlight', (_event, value: unknown) => {
+  if (typeof value === 'boolean') {
+    store.set('cursor_highlight', value)
+    presentation.setHighlight(value)
   }
 })
 
-ipcMain.handle('reset_screenshot_directory', () => {
-  store.reset('screenshot_directory')
-
-  return {
-    path: store.get('screenshot_directory'),
-    isDefault: true
+ipcMain.on('presentation_color', (event, color: unknown) => {
+  if (
+    event.sender === mainWindow?.webContents &&
+    typeof color === 'string' &&
+    color.length <= 160
+  ) {
+    presentation.setColor(color)
   }
-})
-
-ipcMain.handle('open_screenshot_directory', async () => {
-  try {
-    const screenshotDirectory = store.get('screenshot_directory')
-    await fs.promises.mkdir(screenshotDirectory, { recursive: true })
-
-    shell.openPath(screenshotDirectory)
-  } catch (error) {
-    dialog.showErrorBox('Unable to open screenshot folder', (error as Error).message)
-  }
-
-  return null
 })
 
 ipcMain.handle('can_register_shortcut', async (_event, value) => {
@@ -1434,9 +1458,10 @@ ipcMain.handle('can_register_shortcut', async (_event, value) => {
     store.get('key_binding_show_hide_app'),
     store.get('key_binding_show_hide_toolbar'),
     store.get('key_binding_show_hide_whiteboard'),
+    store.get('key_binding_capture'),
     store.get('key_binding_clear_desk'),
-    KEY_MAKE_SCREENSHOT,
-    KEY_START_ZOOM
+    KEY_START_ZOOM,
+    store.get('key_binding_spotlight')
   ].filter((s) => s && s !== KEY_NULL)
 
   if (shortcutsInUse.includes(accelerator)) {
@@ -1474,7 +1499,9 @@ ipcMain.handle('set_shortcut', (_event, key, value) => {
   registerGlobalShortcuts()
   updateContextMenu()
 
-  mainWindow.reload()
+  if (key !== 'key_binding_spotlight') {
+    mainWindow.reload()
+  }
 
   return null
 })
@@ -1485,14 +1512,6 @@ ipcMain.handle('set_launch_on_login', (_event, value) => {
   safeSetLoginItemSettings({ openAtLogin: value })
 
   store.set('launch_on_login', value)
-
-  return null
-})
-
-ipcMain.handle('set_starts_hidden', (_event, value) => {
-  rawLog('Setting starts hidden:', value)
-
-  store.set('starts_hidden', value)
 
   return null
 })
@@ -1656,10 +1675,14 @@ function updateToolbarPositionInRenderer() {
 }
 
 function registerGlobalShortcuts() {
+  if (testShots) {
+    return
+  }
   rawLog('REGISTER global shortcuts...')
 
   const keyApp = store.get('key_binding_show_hide_app')
   safeRegisterGlobalShortcut(keyApp, toggleDrawOrPointerMode)
+  safeRegisterGlobalShortcut(store.get('key_binding_spotlight'), presentation.toggleSpotlight)
 }
 
 function unRegisterGlobalShortcuts() {
@@ -1717,6 +1740,7 @@ function enableDrawMode() {
   hideWindow(extendedToolbarWindow)
 
   drawingMode = true
+  presentation.setActive(true)
   updateContextMenu()
 }
 
@@ -1737,6 +1761,7 @@ function enablePointerMode() {
   showExtendedToolbarWindow()
 
   drawingMode = false
+  presentation.setActive(true)
   updateContextMenu()
 
   releaseFocusBack()
@@ -1763,6 +1788,7 @@ function hideApp() {
   hideWindow(extendedToolbarWindow)
 
   drawingMode = false
+  presentation.setActive(false)
   updateContextMenu()
 
   releaseFocusBack()
@@ -1816,6 +1842,8 @@ function resetApp() {
     unRegisterGlobalShortcuts()
 
     store.clear()
+    presentation.setActive(false)
+    presentation.setHighlight(false)
     // 처음 설정으로 돌려도 다음 실행을 맨 처음 실행으로 치지 않는다.
     store.set('first_launch_done', true)
 
@@ -1845,8 +1873,10 @@ function resetApp() {
   })
 }
 
+// 모두 지우기(막대 휴지통 · 단축키 · 메뉴)는 ⌘Z 로 되살릴 수 있게 그림판이 되돌리기 기록 한 칸으로 남긴다(2026-12-31 사용자 답 1A).
+// 숨길 때 저절로 지우기는 sendResetScreen 으로 기록까지 비운다.
 function resetScreen() {
-  withThrottle(sendResetScreen)
+  withThrottle(() => mainWindow.webContents.send('clear_desk'))
 }
 
 function sendResetScreen() {
@@ -1865,6 +1895,7 @@ function startZoomMode() {
   }
 
   zoomModeStarting = true
+  presentation.setCapturing(true)
   mainWindow.webContents.send('prepare_zoom_capture')
 }
 
@@ -1894,6 +1925,7 @@ async function captureZoomImage() {
     }
 
     zoomModeStarting = false
+    presentation.setCapturing(false)
     zoomMode = true
     updateContextMenu()
 
@@ -1907,6 +1939,7 @@ async function captureZoomImage() {
     }
 
     zoomModeStarting = false
+    presentation.setCapturing(false)
     zoomMode = false
     updateContextMenu()
 
@@ -1939,29 +1972,68 @@ function quitApp() {
   })
 }
 
-function screenshotTimecode4(date: Date) {
-  let value = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() // 0..86399
-
-  let code = ''
-  for (let i = 0; i < 4; i++) {
-    code = String.fromCharCode(97 + (value % 26)) + code
-    value = Math.floor(value / 26)
+let capturingDrawing = false
+async function capture() {
+  if (testShots || capturingDrawing || zoomModeStarting) {
+    return
   }
-
-  return code
-}
-
-function screenshotFilename(withUniqSuffix = false) {
-  const date = new Date()
-
-  const yyyy = date.getFullYear()
-  const mm = (date.getMonth() + 1).toString().padStart(2, '0')
-  const dd = date.getDate().toString().padStart(2, '0')
-
-  const code = screenshotTimecode4(date)
-  const suffix = withUniqSuffix ? `-${Date.now()}` : ''
-
-  return `Draw-${yyyy}${mm}${dd}-${code}${suffix}.png`
+  capturingDrawing = true
+  const display = mainWindow.isVisible()
+    ? screen.getDisplayMatching(mainWindow.getBounds())
+    : getLockedMonitor() || getUnderCursorMonitor()
+  const restoreExtended = extendedToolbarWindow.isVisible()
+  const hidden = !mainWindow.isVisible()
+  try {
+    hidePanel()
+    if (restoreExtended) {
+      extendedToolbarWindow.hide()
+    }
+    await mainWindow.webContents.executeJavaScript(`new Promise(resolve=>{
+    document.documentElement.setAttribute('data-capturing','')
+    requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))
+  })`)
+    const info = await foregroundWindow()
+    const image = await captureDisplayImage(display)
+    const target = shareTarget()
+    const file = await saveCapture(store.get('capture_folder'), image, info)
+    if (target && target === shareTarget()) {
+      try {
+        target.add(file)
+      } catch {
+        console.warn('그린 화면 나누기 등록 실패')
+      }
+    }
+    clipboard.writeText(file)
+    sendNotification({ title: 'Draw', body: t('notify.captured') })
+  } catch {
+    const denied = isMac && systemPreferences.getMediaAccessStatus('screen') !== 'granted'
+    sendNotification({
+      title: 'Draw',
+      body: t(denied ? 'notify.capturePermission' : 'notify.exportFailed'),
+      button_label: denied ? t('notify.settings') : null,
+      button_action: denied ? 'open_security_preferences' : null
+    })
+  } finally {
+    if (hidden && !drawingMode && !mainWindow.isDestroyed()) {
+      mainWindow.setBounds(display.workArea)
+      setMainWindowClickThrough(true)
+      mainWindow.showInactive()
+      setTimeout(() => {
+        if (!drawingMode && !mainWindow.isDestroyed() && !capturingDrawing) {
+          mainWindow.hide()
+        }
+      }, 5500)
+    }
+    capturingDrawing = false
+    if (!mainWindow.isDestroyed()) {
+      await mainWindow.webContents
+        .executeJavaScript("document.documentElement.removeAttribute('data-capturing')")
+        .catch(() => {})
+    }
+    if (restoreExtended && !drawingMode && !extendedToolbarWindow.isDestroyed()) {
+      extendedToolbarWindow.showInactive()
+    }
+  }
 }
 
 async function captureDisplayImage(display: Electron.Display) {
@@ -2005,6 +2077,9 @@ async function captureDisplayImage(display: Electron.Display) {
 
   const image = source.thumbnail
 
+  if (capturingDrawing && sources.length > 1 && String(source.display_id) !== String(display.id)) {
+    throw new Error('화면을 구별할 수 없습니다')
+  }
   if (!image || image.isEmpty()) {
     throw new Error('Could not capture the screen.')
   }
@@ -2035,59 +2110,6 @@ async function captureMainWindowImage() {
   })
 }
 
-async function makeScreenshot() {
-  if (zoomMode || zoomModeStarting) {
-    return
-  }
-
-  if (!drawingMode) {
-    enableDrawMode()
-  }
-
-  try {
-    rawLog('Exporting as PNG...')
-
-    const currentDisplay = getLockedMonitor() || getActiveMonitor() || getUnderCursorMonitor()
-    const image = await captureDisplayImage(currentDisplay)
-    const imagePng = image.toPNG()
-
-    const screenshotDirectory = store.get('screenshot_directory')
-    await fs.promises.mkdir(screenshotDirectory, { recursive: true })
-
-    let screenshotName = screenshotFilename()
-    let savePath = path.join(screenshotDirectory, screenshotName)
-
-    if (fs.existsSync(savePath)) {
-      screenshotName = screenshotFilename(true)
-      savePath = path.join(screenshotDirectory, screenshotName)
-    }
-
-    mainWindow.webContents.send('screenshot_flash')
-
-    await fs.promises.writeFile(savePath, imagePng)
-
-    try {
-      clipboard.writeImage(nativeImage.createFromBuffer(imagePng))
-    } catch {}
-
-    sendNotification({
-      title: isMac ? t('notify.openInFinder') : t('notify.openFolder'),
-      body: savePath,
-      button_label: t('settings.open'),
-      button_action: 'open_screenshot',
-      button_data: screenshotName
-    })
-  } catch (error) {
-    sendNotification({
-      title: t('notify.exportFailed'),
-      body: (error as Error).message,
-      button_label: isMac ? t('notify.settings') : null,
-      button_action: isMac ? 'open_security_preferences' : null,
-      button_data: null
-    })
-  }
-}
-
 function sendNotification(data: Record<string, unknown>) {
   mainWindow.webContents.send('show_notification', data)
 }
@@ -2102,6 +2124,9 @@ function hideWindow(targetWindow: Electron.BrowserWindow) {
 }
 
 function showWindow(targetWindow: Electron.BrowserWindow, { inactive = false } = {}) {
+  if (videoShots) {
+    return
+  }
   targetWindow.setOpacity(0)
 
   try {
@@ -2117,7 +2142,7 @@ function showWindow(targetWindow: Electron.BrowserWindow, { inactive = false } =
 }
 
 function releaseFocusBack() {
-  if (!isMac) {
+  if (videoShots || !isMac) {
     return
   }
 
@@ -2181,11 +2206,15 @@ function scheduleStoreToolbarPositionFromExtendedWindow() {
 
 // - Enable Draw Mode (Click by Main Button or from Tray)
 function showMainWindow() {
-  if (isMac && app.isHidden()) {
+  if (!videoShots && isMac && app.isHidden()) {
     app.show()
   }
 
-  const currentDisplay = getLockedMonitor() || getUnderToolbarMonitor() || getUnderCursorMonitor()
+  const currentDisplay = startDrawingDisplay(
+    store.get('drawing_monitor'),
+    screen.getAllDisplays(),
+    getUnderCursorMonitor
+  )
 
   updateMainWindowPosition(currentDisplay)
 
@@ -2207,9 +2236,9 @@ function updateMainWindowPosition(display: Electron.Display) {
     })
   }
 
-  mainWindow.reload()
-
+  // 창 크기만 바꿔 화면 안의 그림과 실행 취소 기록을 유지한다.
   store.set('active_monitor_id', display.id)
+  updateToolbarPositionInRenderer()
 }
 
 // - Cold Start
@@ -2259,29 +2288,19 @@ function updateExtendedToolbarDirection() {
 }
 
 function updateExtendedToolbarWindowPosition(display: Electron.Display) {
-  const { x: displayX, y: displayY } = display.workArea
-  const offset = getPointerToolbarOffset(
+  placedToolbarPosition = getPointerToolbarPosition(
+    { x: store.get('tool_bar_x'), y: store.get('tool_bar_y') },
+    display.workArea,
+    getExtendedToolbarWindowSize(),
     store.get('tool_bar_orientation'),
     EXTENDED_TOOLBAR_WINDOW_MARGIN
   )
-
-  extendedToolbarWindow.setBounds({
-    x: displayX + store.get('tool_bar_x') - offset.x,
-    y: displayY + store.get('tool_bar_y') - offset.y
-  })
+  extendedToolbarWindow.setBounds(placedToolbarPosition)
   updateExtendedToolbarDirection()
 }
 
 function getLockedMonitor() {
-  const drawingMonitorOptions = store.get('drawing_monitor')
-
-  if (drawingMonitorOptions.mode === 'fixed') {
-    return screen
-      .getAllDisplays()
-      .find((display) => String(display.id) === drawingMonitorOptions.display_id)
-  }
-
-  return null
+  return fixedDrawingDisplay(store.get('drawing_monitor'), screen.getAllDisplays())
 }
 
 function getActiveMonitor() {

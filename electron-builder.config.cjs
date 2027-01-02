@@ -5,6 +5,7 @@
 //   DRAW_TAG=2.6.110601 ...       파일 이름에 태그를 쓴다(CI)
 //
 // 빌드 결과(out/)는 electron-vite 가 만든다. 원본 DrawPen 은 Electron Forge 로 묶었다.
+const updateUrl = 'https://download.runners.im/draw/'
 const isRelease = process.env.DRAW_RELEASE === '1'
 const tag = process.env.DRAW_TAG || '${version}'
 
@@ -72,5 +73,6 @@ module.exports = {
   appImage: { artifactName: `draw-${tag}-linux-x86_64.AppImage` },
   deb: { artifactName: `draw-${tag}-linux-amd64.deb` },
   // 앱 안의 electron-updater 가 읽는다(app-update.yml). 올리기는 CI 가 직접 한다(--publish never).
-  publish: { provider: 'github', owner: 'RUNNERS-IM', repo: 'draw' }
+  releaseInfo: { releaseNotesFile: 'RELEASE_NOTES.md' },
+  publish: { provider: 'generic', url: updateUrl }
 }
