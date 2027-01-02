@@ -203,6 +203,20 @@ export async function runDrawTestShots(config: TestShotsConfig, app: any) {
   })
 }
 
+// 메뉴 막대 패널 창은 바탕이 투명해 사진만 보면 검은 바탕 위 검은 글씨가 된다.
+// 찍는 동안만 맥 메뉴 바탕색을 칠하고 되돌린다(실제 화면은 macOS 가 바탕을 그린다).
+async function shotPanel(pass: TestShotPass, panelWindow: BrowserWindow, label: string) {
+  const color = nativeTheme.shouldUseDarkColors ? '#2b2b2d' : '#f2f2f4'
+  await panelWindow.webContents.executeJavaScript(
+    `document.documentElement.dataset.shotBg = document.body.style.background; document.body.style.background = '${color}'`
+  )
+  await wait(100)
+  await pass.shot(panelWindow, 'menu', label)
+  await panelWindow.webContents.executeJavaScript(
+    'document.body.style.background = document.documentElement.dataset.shotBg ?? ""'
+  )
+}
+
 // 그림판 · 클릭 모드 작은 막대 · 메뉴 막대 패널 · 그리기 테두리.
 async function drawScenes(pass: TestShotPass, app: any) {
   const { mainWindow, extendedToolbarWindow, panelWindow } = app.getWindows()
@@ -222,7 +236,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
 
   app.showPanel()
   await wait(800)
-  await shot(panelWindow, 'menu', '패널-클릭모드')
+  await shotPanel(pass, panelWindow, '패널-클릭모드')
   const panelRows = () =>
     panelWindow.webContents.executeJavaScript(
       "[...document.querySelectorAll('.rm-head, .rm-item, .panel-gap')].map((node) => node.classList.contains('panel-gap') ? '—' : node.textContent).join(' | ')"
@@ -333,7 +347,7 @@ async function drawScenes(pass: TestShotPass, app: any) {
 
   app.showPanel()
   await wait(800)
-  await shot(panelWindow, 'menu', '패널-그리는중')
+  await shotPanel(pass, panelWindow, '패널-그리는중')
   note(`패널 줄(그리는 중): ${await panelRows()}`)
   app.hidePanel()
   await wait(400)
@@ -771,15 +785,19 @@ async function popupScenes(pass: TestShotPass) {
   )!
   const wasShown = mainWindow.isVisible()
   mainWindow.showInactive()
+  // 앱이 실제로 띄우는 알림(화면 기록 권한 안내 · 설정 단추)을 그대로 쓴다.
+  const permissionBody = t('notify.capturePermission')
   mainWindow.webContents.send('show_notification', {
     title: 'Draw',
-    body: `그리기 모드가 켜졌습니다. (${pass.lang} ${pass.theme})`
+    body: permissionBody,
+    button_label: t('notify.settings'),
+    button_action: 'open_security_preferences'
   })
   // 숨겼다 다시 띄운 창은 알림을 늦게 그릴 때가 있어, 이번 알림 글이 보일 때까지 기다린 뒤 찍는다.
   for (let tries = 0; tries < 20; tries += 1) {
     await wait(300)
     const shown = await mainWindow.webContents.executeJavaScript(
-      `document.querySelector('#toast-block')?.textContent.includes('(${pass.lang} ${pass.theme})') ?? false`
+      `document.querySelector('#toast-block')?.textContent.includes(${JSON.stringify(permissionBody)}) ?? false`
     )
     if (shown) {
       break
